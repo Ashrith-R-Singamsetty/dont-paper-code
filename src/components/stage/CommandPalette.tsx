@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Search, X } from 'lucide-react';
+import { FOUNDATIONS_PROBLEMS, FOUNDATIONS_TOPICS } from '../../data/foundationsProblems';
 import { DSA_PROBLEMS } from '../../data/dsaProblems';
 import { SYSTEM_DESIGN_LESSONS } from '../../data/systemDesignLessons';
 import { TrackKind } from '../../types/curriculum';
@@ -20,6 +21,17 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, o
   if (!open) return null;
 
   const q = query.trim().toLowerCase();
+
+  const foundationsMatches = FOUNDATIONS_PROBLEMS.filter((p) => {
+    if (!q) return true;
+    const topicTitle = FOUNDATIONS_TOPICS.find((t) => t.id === p.patternId)?.title ?? '';
+    return (
+      p.title.toLowerCase().includes(q) ||
+      (p.subtitle ?? '').toLowerCase().includes(q) ||
+      p.statement.toLowerCase().includes(q) ||
+      topicTitle.toLowerCase().includes(q)
+    );
+  });
 
   const dsaMatches = DSA_PROBLEMS.filter(
     (p) =>
@@ -79,7 +91,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, o
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search DSA problems, LLD patterns, or HLD case studies..."
+            placeholder="Search Foundations, DSA problems, LLD patterns, or HLD case studies..."
             style={{
               flex: 1,
               border: 'none',
@@ -95,6 +107,49 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, o
 
         {/* Results List */}
         <div style={{ maxHeight: '380px', overflowY: 'auto', padding: '0.6rem' }}>
+          {foundationsMatches.length > 0 && (
+            <div style={{ marginBottom: '0.75rem' }}>
+              <div
+                style={{
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '10px',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.08em',
+                  color: 'rgb(var(--done-stroke))',
+                  padding: '0.25rem 0.5rem',
+                }}
+              >
+                Programming Foundations ({foundationsMatches.length})
+              </div>
+              {foundationsMatches.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    onSelect('foundations', item.id);
+                    onClose();
+                  }}
+                  style={{
+                    width: '100%',
+                    textAlign: 'left',
+                    padding: '0.55rem 0.65rem',
+                    borderRadius: '8px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '0.5rem',
+                  }}
+                >
+                  <div>
+                    <div style={{ fontWeight: 600, fontSize: '13.5px' }}>{item.title}</div>
+                    <div style={{ fontSize: '11.5px', color: 'rgb(var(--mute))' }}>{item.subtitle ?? ''}</div>
+                  </div>
+                  <span className="ui-chip">{item.difficulty ?? 'Easy'}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
           {dsaMatches.length > 0 && (
             <div style={{ marginBottom: '0.75rem' }}>
               <div

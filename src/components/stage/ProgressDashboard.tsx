@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Award,
   BarChart3,
+  BookOpen,
   Calendar,
   CheckCircle2,
   Clock,
@@ -19,6 +20,7 @@ import {
   Trophy,
   Upload,
 } from 'lucide-react';
+import { FOUNDATIONS_PROBLEMS, FOUNDATIONS_TOPICS } from '../../data/foundationsProblems';
 import { DSA_PATTERNS, DSA_PROBLEMS } from '../../data/dsaProblems';
 import { SYSTEM_DESIGN_LESSONS, SYSTEM_DESIGN_MODULES } from '../../data/systemDesignLessons';
 import { CURATED_PLAYLISTS } from '../../data/playlists';
@@ -144,6 +146,10 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
   });
 
   // Calculate high-level progress stats
+  const totalFoundations = FOUNDATIONS_PROBLEMS.length;
+  const solvedFoundationsCount = FOUNDATIONS_PROBLEMS.filter((p) => solvedIds.has(p.id)).length;
+  const foundationsPercent = Math.round((solvedFoundationsCount / totalFoundations) * 100);
+
   const totalDsa = DSA_PROBLEMS.length;
   const solvedDsaCount = DSA_PROBLEMS.filter((p) => solvedIds.has(p.id)).length;
   const dsaPercent = Math.round((solvedDsaCount / totalDsa) * 100);
@@ -152,8 +158,8 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
   const solvedSdCount = SYSTEM_DESIGN_LESSONS.filter((l) => solvedIds.has(l.id)).length;
   const sdPercent = Math.round((solvedSdCount / totalSd) * 100);
 
-  const totalProblems = totalDsa + totalSd;
-  const totalSolved = solvedDsaCount + solvedSdCount;
+  const totalProblems = totalFoundations + totalDsa + totalSd;
+  const totalSolved = solvedFoundationsCount + solvedDsaCount + solvedSdCount;
   const overallPercent = Math.round((totalSolved / totalProblems) * 100);
 
   // Export progress as JSON file
@@ -249,6 +255,14 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
             <button
               type="button"
+              onClick={() => onNavigate('/foundations')}
+              className="nav-link"
+            >
+              <BookOpen size={14} style={{ color: 'rgb(var(--done-stroke))' }} />
+              <span>Foundations</span>
+            </button>
+            <button
+              type="button"
               onClick={() => onNavigate('/dsa')}
               className="nav-link"
             >
@@ -328,6 +342,25 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
             </div>
             <div style={{ height: '5px', background: 'rgb(var(--ink) / 0.08)', borderRadius: '999px', overflow: 'hidden' }}>
               <div style={{ width: `${overallPercent}%`, height: '100%', background: 'rgb(var(--accent))', transition: 'width 300ms ease' }} />
+            </div>
+          </div>
+
+          {/* Programming Foundations Card */}
+          <div className="sketch-border-soft" style={{ background: 'rgb(var(--surface))', padding: '1.25rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+              <span style={{ fontSize: '12.5px', color: 'rgb(var(--mute))', fontWeight: 600 }}>FOUNDATIONS</span>
+              <BookOpen size={16} style={{ color: 'rgb(var(--done-stroke))' }} />
+            </div>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.45rem', marginBottom: '0.75rem' }}>
+              <span style={{ fontFamily: 'var(--font-hand)', fontSize: '2.2rem', fontWeight: 800 }}>
+                {solvedFoundationsCount}
+              </span>
+              <span style={{ fontSize: '13px', color: 'rgb(var(--mute))' }}>
+                / {totalFoundations} stages ({foundationsPercent}%)
+              </span>
+            </div>
+            <div style={{ height: '5px', background: 'rgb(var(--ink) / 0.08)', borderRadius: '999px', overflow: 'hidden' }}>
+              <div style={{ width: `${foundationsPercent}%`, height: '100%', background: 'rgb(var(--done-stroke))', transition: 'width 300ms ease' }} />
             </div>
           </div>
 
@@ -531,6 +564,71 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
         {activeTab === 'overview' && (
           <div>
             <h2 style={{ fontFamily: 'var(--font-hand)', fontSize: '1.25rem', fontWeight: 800, marginBottom: '1rem' }}>
+              {FOUNDATIONS_TOPICS.length} Programming Foundations Topics
+            </h2>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+                gap: '0.85rem',
+                marginBottom: '2.5rem',
+              }}
+            >
+              {FOUNDATIONS_TOPICS.map((topic) => {
+                const problems = FOUNDATIONS_PROBLEMS.filter((p) => p.patternId === topic.id);
+                const solvedCount = problems.filter((p) => solvedIds.has(p.id)).length;
+                const percent = problems.length > 0 ? Math.round((solvedCount / problems.length) * 100) : 0;
+
+                return (
+                  <div
+                    key={topic.id}
+                    className="sketch-border-soft curriculum-card"
+                    style={{ background: 'rgb(var(--surface))', padding: '0.9rem 1rem' }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'rgb(var(--done-stroke))', fontWeight: 700 }}>
+                        {topic.number} · {topic.title}
+                      </span>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 600 }}>
+                        {solvedCount}/{problems.length}
+                      </span>
+                    </div>
+
+                    <div style={{ height: '4px', background: 'rgb(var(--ink) / 0.08)', borderRadius: '999px', overflow: 'hidden', marginBottom: '0.75rem' }}>
+                      <div
+                        style={{
+                          width: `${percent}%`,
+                          height: '100%',
+                          background: 'rgb(var(--done-stroke))',
+                        }}
+                      />
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => onLaunchWorkspace('foundations', problems[0].id)}
+                      style={{
+                        fontSize: '11.5px',
+                        fontWeight: 600,
+                        color: 'rgb(var(--done-stroke))',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.35rem',
+                        cursor: 'pointer',
+                        background: 'none',
+                        border: 'none',
+                        padding: 0,
+                      }}
+                    >
+                      <span>Jump to foundations</span>
+                      <ArrowRight size={12} />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+
+            <h2 style={{ fontFamily: 'var(--font-hand)', fontSize: '1.25rem', fontWeight: 800, marginBottom: '1rem' }}>
               18 DSA Patterns Breakdown
             </h2>
             <div
@@ -715,11 +813,18 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
               ) : (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '0.85rem' }}>
                   {dueToday.map((item) => {
+                    const foundProb = FOUNDATIONS_PROBLEMS.find((p) => p.id === item.problemId);
+                    const dsaProb = DSA_PROBLEMS.find((p) => p.id === item.problemId);
                     const prob =
-                      DSA_PROBLEMS.find((p) => p.id === item.problemId) ??
+                      foundProb ??
+                      dsaProb ??
                       SYSTEM_DESIGN_LESSONS.find((l) => l.id === item.problemId);
                     if (!prob) return null;
-                    const isDsa = Boolean(DSA_PROBLEMS.find((p) => p.id === item.problemId));
+                    const targetTrack: TrackKind = foundProb
+                      ? 'foundations'
+                      : dsaProb
+                        ? 'dsa'
+                        : 'system-design';
 
                     return (
                       <div
@@ -754,7 +859,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginTop: '0.25rem' }}>
                           <button
                             type="button"
-                            onClick={() => onLaunchWorkspace(isDsa ? 'dsa' : 'system-design', item.problemId)}
+                            onClick={() => onLaunchWorkspace(targetTrack, item.problemId)}
                             className="cc-btn-solid"
                             style={{ padding: '0.35rem 0.75rem', fontSize: '12px' }}
                           >
@@ -795,6 +900,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '0.75rem' }}>
                   {upcoming.map((item) => {
                     const prob =
+                      FOUNDATIONS_PROBLEMS.find((p) => p.id === item.problemId) ??
                       DSA_PROBLEMS.find((p) => p.id === item.problemId) ??
                       SYSTEM_DESIGN_LESSONS.find((l) => l.id === item.problemId);
                     if (!prob) return null;

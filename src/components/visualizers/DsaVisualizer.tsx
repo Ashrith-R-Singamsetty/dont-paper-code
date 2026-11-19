@@ -10,6 +10,7 @@ interface DsaVisualizerProps {
 
 const POINTER_COLORS: Record<string, string> = {
   accent: 'rgb(var(--accent))',
+  accent2: 'rgb(var(--accent2))',
   blue: 'rgb(var(--accent2))',
   green: 'rgb(var(--done-stroke))',
   red: 'rgb(var(--dead-stroke))',
@@ -118,8 +119,10 @@ export const DsaVisualizer: React.FC<DsaVisualizerProps> = ({
 
             <div
               style={{
-                width: boxSize,
+                minWidth: boxSize,
                 height: boxSize,
+                padding: compact ? '0 6px' : '0 10px',
+                whiteSpace: 'nowrap',
                 borderRadius: '10px',
                 border: `2px solid ${border}`,
                 background: bg,
@@ -919,8 +922,10 @@ export const DsaVisualizer: React.FC<DsaVisualizerProps> = ({
                       <td
                         key={cIdx}
                         style={{
-                          width: '46px',
+                          minWidth: '46px',
                           height: '44px',
+                          padding: '0 8px',
+                          whiteSpace: 'nowrap',
                           borderRadius: '8px',
                           border: `2px solid ${border}`,
                           background: bg,

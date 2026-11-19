@@ -12,6 +12,9 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          if (id.includes('foundationsProblems') || id.includes('data/foundations')) {
+            return 'curriculum-foundations';
+          }
           if (id.includes('dsaProblems')) {
             return 'curriculum-dsa';
           }

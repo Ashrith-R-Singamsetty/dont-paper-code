@@ -365,7 +365,14 @@ export const PracticePanel: React.FC<PracticePanelProps> = ({
               const lineMentionsVar = Boolean(
                 highlightedVar &&
                   highlightedVar.trim().length > 0 &&
-                  new RegExp(`\\b${highlightedVar}\\b|\\[${highlightedVar}\\]`, 'i').test(line)
+                  (() => {
+                    const trimmed = highlightedVar.trim();
+                    const escaped = trimmed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                    if (/^[a-zA-Z0-9_]+$/.test(trimmed)) {
+                      return new RegExp(`\\b${escaped}\\b|\\[${escaped}\\]`, 'i').test(line);
+                    }
+                    return line.toLowerCase().includes(trimmed.toLowerCase());
+                  })()
               );
 
               return (

@@ -14,6 +14,7 @@ interface AptitudeViewProps {
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
   onNavigateHome: () => void;
+  onNavigateFoundations: () => void;
   onNavigateDSA: () => void;
   onNavigateSystemDesign: () => void;
   onNavigateDesignSystem: () => void;
@@ -46,6 +47,7 @@ export const AptitudeView: React.FC<AptitudeViewProps> = ({
   theme,
   onToggleTheme,
   onNavigateHome,
+  onNavigateFoundations,
   onNavigateDSA,
   onNavigateSystemDesign,
   onNavigateDesignSystem,
@@ -281,6 +283,18 @@ export const AptitudeView: React.FC<AptitudeViewProps> = ({
                 flexWrap: 'wrap',
               }}
             >
+              <button
+                onClick={onNavigateFoundations}
+                style={{
+                  padding: '0.38rem 0.75rem',
+                  borderRadius: '6px',
+                  fontSize: '13px',
+                  fontWeight: 600,
+                  color: 'rgb(var(--sketch))',
+                }}
+              >
+                Foundations
+              </button>
               <button
                 onClick={onNavigateDSA}
                 style={{

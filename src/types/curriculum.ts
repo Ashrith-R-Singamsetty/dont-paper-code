@@ -1,4 +1,4 @@
-export type TrackKind = 'dsa' | 'system-design';
+export type TrackKind = 'foundations' | 'dsa' | 'system-design';
 
 export type Difficulty = 'Intro' | 'Easy' | 'Medium' | 'Hard';
 

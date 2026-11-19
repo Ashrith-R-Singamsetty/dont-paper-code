@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   BarChart3,
+  BookOpen,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -20,6 +21,7 @@ import {
   Sparkles,
   Sun,
 } from 'lucide-react';
+import { FOUNDATIONS_PROBLEMS, FOUNDATIONS_TOPICS } from './data/foundationsProblems';
 import { DSA_PATTERNS, DSA_PROBLEMS } from './data/dsaProblems';
 import { SYSTEM_DESIGN_LESSONS, SYSTEM_DESIGN_MODULES } from './data/systemDesignLessons';
 import { DsaApproach, TrackKind } from './types/curriculum';
@@ -53,7 +55,7 @@ const PwaBanner = React.lazy(() =>
   import('./components/stage/PwaBanner').then((m) => ({ default: m.PwaBanner }))
 );
 
-type PageRoute = 'landing' | 'dsa' | 'system-design' | 'design-system' | 'aptitude' | 'progress';
+type PageRoute = 'landing' | 'foundations' | 'dsa' | 'system-design' | 'design-system' | 'aptitude' | 'progress';
 
 interface QueryParams {
   step?: number;
@@ -89,6 +91,7 @@ function parseQueryParams(search: string): QueryParams {
 
 function parseLocationPath(pathname: string): {
   route: PageRoute;
+  foundationsId?: string;
   dsaId?: string;
   sdId?: string;
 } {
@@ -101,6 +104,11 @@ function parseLocationPath(pathname: string): {
   }
   if (clean === '/aptitude' || clean.startsWith('/aptitude/')) {
     return { route: 'aptitude' };
+  }
+  if (clean === '/foundations' || clean.startsWith('/foundations/')) {
+    const slug = clean.slice('/foundations/'.length);
+    const match = slug ? FOUNDATIONS_PROBLEMS.find((p) => p.id === slug) : undefined;
+    return { route: 'foundations', foundationsId: match?.id };
   }
   if (clean === '/dsa' || clean.startsWith('/dsa/')) {
     const slug = clean.slice('/dsa/'.length);
@@ -130,7 +138,14 @@ export const App: React.FC = () => {
   });
   const [viewMode, setViewMode] = useState<PageRoute>(initialParsed.route);
   const [track, setTrack] = useState<TrackKind>(
-    initialParsed.route === 'dsa' ? 'dsa' : 'system-design'
+    initialParsed.route === 'foundations'
+      ? 'foundations'
+      : initialParsed.route === 'dsa'
+        ? 'dsa'
+        : 'system-design'
+  );
+  const [selectedFoundationsId, setSelectedFoundationsId] = useState<string>(
+    initialParsed.foundationsId ?? FOUNDATIONS_PROBLEMS[0].id
   );
   const [selectedDsaId, setSelectedDsaId] = useState<string>(
     initialParsed.dsaId ?? DSA_PROBLEMS[0].id
@@ -209,6 +224,10 @@ export const App: React.FC = () => {
   };
 
   // Current active item
+  const currentFoundations = useMemo(
+    () => FOUNDATIONS_PROBLEMS.find((p) => p.id === selectedFoundationsId) ?? FOUNDATIONS_PROBLEMS[0],
+    [selectedFoundationsId]
+  );
   const currentDsa = useMemo(
     () => DSA_PROBLEMS.find((p) => p.id === selectedDsaId) ?? DSA_PROBLEMS[0],
     [selectedDsaId]
@@ -218,12 +237,18 @@ export const App: React.FC = () => {
     [selectedSdId]
   );
 
+  const isVisualCodeTrack = track === 'foundations' || track === 'dsa';
+  const currentCodeProblem = track === 'foundations' ? currentFoundations : currentDsa;
+
   const approaches = useMemo(() => {
+    if (track === 'foundations') {
+      return currentFoundations.approaches;
+    }
     if (track === 'dsa') {
       return customApproach ? [customApproach, ...currentDsa.approaches] : currentDsa.approaches;
     }
     return currentSd.approaches;
-  }, [track, customApproach, currentDsa.approaches, currentSd.approaches]);
+  }, [track, customApproach, currentFoundations.approaches, currentDsa.approaches, currentSd.approaches]);
   const safeApproachIdx = Math.min(approachIdx, approaches.length - 1);
   const currentApproach = approaches[safeApproachIdx];
   const totalSteps = currentApproach.steps.length;
@@ -237,7 +262,10 @@ export const App: React.FC = () => {
     const parsed = parseLocationPath(path);
     const q = parseQueryParams(search ? `?${search}` : '');
     setViewMode(parsed.route);
-    if (parsed.route === 'dsa') {
+    if (parsed.route === 'foundations') {
+      setTrack('foundations');
+      if (parsed.foundationsId) setSelectedFoundationsId(parsed.foundationsId);
+    } else if (parsed.route === 'dsa') {
       setTrack('dsa');
       if (parsed.dsaId) setSelectedDsaId(parsed.dsaId);
     } else if (parsed.route === 'system-design') {
@@ -252,13 +280,21 @@ export const App: React.FC = () => {
 
   const selectItem = (targetTrack: TrackKind, id: string, targetStep = 0, targetApproach = 0) => {
     setTrack(targetTrack);
-    const nextPath = targetTrack === 'dsa' ? `/dsa/${id}` : `/system-design/${id}`;
+    const nextPath =
+      targetTrack === 'foundations'
+        ? `/foundations/${id}`
+        : targetTrack === 'dsa'
+          ? `/dsa/${id}`
+          : `/system-design/${id}`;
     const nextSearch = `?step=${targetStep + 1}${targetApproach > 0 ? `&approach=${targetApproach + 1}` : ''}`;
     const fullUrl = `${nextPath}${nextSearch}`;
     if (`${window.location.pathname}${window.location.search}` !== fullUrl) {
       window.history.pushState({}, '', fullUrl);
     }
-    if (targetTrack === 'dsa') {
+    if (targetTrack === 'foundations') {
+      setSelectedFoundationsId(id);
+      setViewMode('foundations');
+    } else if (targetTrack === 'dsa') {
       setSelectedDsaId(id);
       setViewMode('dsa');
     } else {
@@ -277,7 +313,10 @@ export const App: React.FC = () => {
       const parsed = parseLocationPath(window.location.pathname);
       const q = parseQueryParams(window.location.search);
       setViewMode(parsed.route);
-      if (parsed.route === 'dsa') {
+      if (parsed.route === 'foundations') {
+        setTrack('foundations');
+        if (parsed.foundationsId) setSelectedFoundationsId(parsed.foundationsId);
+      } else if (parsed.route === 'dsa') {
         setTrack('dsa');
         if (parsed.dsaId) setSelectedDsaId(parsed.dsaId);
       } else if (parsed.route === 'system-design') {
@@ -295,7 +334,7 @@ export const App: React.FC = () => {
 
   // Synchronize active step, approach, and mode to URL query parameters in real time
   useEffect(() => {
-    if (viewMode !== 'dsa' && viewMode !== 'system-design') return;
+    if (viewMode !== 'foundations' && viewMode !== 'dsa' && viewMode !== 'system-design') return;
 
     const currentPath = window.location.pathname;
     const params = new URLSearchParams();
@@ -315,7 +354,7 @@ export const App: React.FC = () => {
     if (`${window.location.pathname}${window.location.search}` !== newUrl) {
       window.history.replaceState({}, '', newUrl);
     }
-  }, [viewMode, safeStepIdx, safeApproachIdx, sdMode, track, selectedDsaId, selectedSdId]);
+  }, [viewMode, safeStepIdx, safeApproachIdx, sdMode, track, selectedFoundationsId, selectedDsaId, selectedSdId]);
 
   // Auto-advance timer when playing
   useEffect(() => {
@@ -336,7 +375,7 @@ export const App: React.FC = () => {
     setHighlightedVar(null);
     setCustomApproach(null);
     setMockInterviewActive(false);
-  }, [selectedDsaId, selectedSdId]);
+  }, [selectedFoundationsId, selectedDsaId, selectedSdId]);
 
   useEffect(() => {
     setHighlightedVar(null);
@@ -350,7 +389,7 @@ export const App: React.FC = () => {
         setSearchOpen((v) => !v);
         return;
       }
-      if (viewMode !== 'dsa' && viewMode !== 'system-design') return;
+      if (viewMode !== 'foundations' && viewMode !== 'dsa' && viewMode !== 'system-design') return;
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
@@ -398,6 +437,7 @@ export const App: React.FC = () => {
           theme={theme}
           onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
           onNavigateHome={() => navigateToPath('/')}
+          onNavigateFoundations={() => navigateToPath('/foundations')}
           onNavigateDSA={() => navigateToPath('/dsa')}
           onNavigateSystemDesign={() => navigateToPath('/system-design')}
           onNavigateDesignSystem={() => navigateToPath('/design-system')}
@@ -514,45 +554,51 @@ export const App: React.FC = () => {
     );
   }
 
-  const activeItemId = track === 'dsa' ? currentDsa.id : currentSd.id;
-  const activeTitle = track === 'dsa' ? currentDsa.title : currentSd.title;
-  const activeStatement = track === 'dsa' ? currentDsa.statement : currentSd.statement;
-  const activeCompanies = (track === 'dsa' ? currentDsa.companies : currentSd.companies) ?? [];
+  const activeItemId = isVisualCodeTrack ? currentCodeProblem.id : currentSd.id;
+  const activeTitle = isVisualCodeTrack ? currentCodeProblem.title : currentSd.title;
+  const activeStatement = isVisualCodeTrack ? currentCodeProblem.statement : currentSd.statement;
+  const activeCompanies = (isVisualCodeTrack ? currentCodeProblem.companies : currentSd.companies) ?? [];
   const activeDifficulty =
-    (track === 'dsa' ? currentDsa.leetcode?.difficulty ?? currentDsa.difficulty : currentSd.difficulty) ?? 'Medium';
-  const activeKindLabel =
-    track === 'dsa'
-      ? `${currentDsa.kind === 'concept' ? 'Concept' : 'Problem'} · ${activeDifficulty}`
-      : `${currentSd.kind === 'concept' ? 'Concept' : currentSd.kind === 'pattern' ? 'Pattern' : 'Case Study'} · ${activeDifficulty}`;
+    (isVisualCodeTrack
+      ? currentCodeProblem.leetcode?.difficulty ?? currentCodeProblem.difficulty
+      : currentSd.difficulty) ?? 'Medium';
+  const activeKindLabel = isVisualCodeTrack
+    ? `${currentCodeProblem.kind === 'concept' ? 'Concept' : 'Problem'} · ${activeDifficulty}`
+    : `${currentSd.kind === 'concept' ? 'Concept' : currentSd.kind === 'pattern' ? 'Pattern' : 'Case Study'} · ${activeDifficulty}`;
 
   const currentGroupTitle =
-    track === 'dsa'
-      ? DSA_PATTERNS.find((p) => p.id === currentDsa.patternId)?.title ?? 'DSA Visual'
-      : SYSTEM_DESIGN_MODULES.find((m) => m.id === (currentSd.moduleId ?? currentSd.patternId))?.title ?? 'LLD Visual';
+    track === 'foundations'
+      ? FOUNDATIONS_TOPICS.find((t) => t.id === currentFoundations.patternId)?.title ?? 'Foundations Visual'
+      : track === 'dsa'
+        ? DSA_PATTERNS.find((p) => p.id === currentDsa.patternId)?.title ?? 'DSA Visual'
+        : SYSTEM_DESIGN_MODULES.find((m) => m.id === (currentSd.moduleId ?? currentSd.patternId))?.title ?? 'LLD Visual';
 
   const defaultRubric = {
     prompt: `Write the core pseudocode or design contract for "${activeTitle}".`,
     starterHint: '// Write your logic here...',
     requiredGroups: [{ concept: 'Core logic', keywords: ['(', '='], missingHint: 'Write a complete block.' }],
   };
-  const activeRubric = (track === 'dsa' ? currentDsa.rubric : currentSd.rubric) ?? defaultRubric;
+  const activeRubric = (isVisualCodeTrack ? currentCodeProblem.rubric : currentSd.rubric) ?? defaultRubric;
 
-  const dsaStep = track === 'dsa' ? currentDsa.approaches[safeApproachIdx].steps[safeStepIdx] : null;
+  const dsaStep = isVisualCodeTrack ? (currentApproach as DsaApproach).steps[safeStepIdx] : null;
   const sdStep = track === 'system-design' ? currentSd.approaches[safeApproachIdx].steps[safeStepIdx] : null;
 
   const currentNarration = dsaStep ? dsaStep.narration : sdStep?.narration ?? '';
   const currentVars = dsaStep ? dsaStep.vars : sdStep?.vars ?? [];
-  const currentCodeLines =
-    track === 'dsa'
-      ? currentDsa.approaches[safeApproachIdx].pseudocode
-      : currentSd.approaches[safeApproachIdx].code;
+  const currentCodeLines = isVisualCodeTrack
+    ? (currentApproach as DsaApproach).pseudocode
+    : currentSd.approaches[safeApproachIdx].code;
   const currentCodeLine = (dsaStep ? dsaStep.codeLine : sdStep?.codeLine) ?? 1;
-  const complexityBadge =
-    track === 'dsa'
-      ? `${currentDsa.approaches[safeApproachIdx].complexity.time} · ${currentDsa.approaches[safeApproachIdx].complexity.space}`
-      : currentSd.approaches[safeApproachIdx].badge;
+  const complexityBadge = isVisualCodeTrack
+    ? `${(currentApproach as DsaApproach).complexity.time} · ${(currentApproach as DsaApproach).complexity.space}`
+    : currentSd.approaches[safeApproachIdx].badge;
 
-  const flatTrackList = track === 'dsa' ? DSA_PROBLEMS : SYSTEM_DESIGN_LESSONS;
+  const flatTrackList =
+    track === 'foundations'
+      ? FOUNDATIONS_PROBLEMS
+      : track === 'dsa'
+        ? DSA_PROBLEMS
+        : SYSTEM_DESIGN_LESSONS;
   const currentItemIndex = flatTrackList.findIndex((i) => i.id === activeItemId);
 
   return (
@@ -597,45 +643,69 @@ export const App: React.FC = () => {
           </button>
         </div>
 
-        {/* Track Switcher Box (Matches "Track: LLD Visual" selector in screenshot) */}
+        {/* Track Switcher Box */}
         <div style={{ padding: '0 0.75rem 0.75rem', borderBottom: '1px solid rgb(var(--ink) / 0.08)' }}>
           <div
             className="sketch-border-soft"
             style={{
-              padding: '0.45rem 0.65rem',
+              padding: '0.5rem 0.65rem',
               background: 'rgb(var(--paper))',
               display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '0.5rem',
+              flexDirection: 'column',
+              gap: '0.45rem',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
-              {track === 'dsa' ? (
+              {track === 'foundations' ? (
+                <BookOpen size={15} style={{ color: 'rgb(var(--done-stroke))' }} />
+              ) : track === 'dsa' ? (
                 <Code2 size={15} style={{ color: 'rgb(var(--accent))' }} />
               ) : (
-                <Cpu size={15} style={{ color: 'rgb(var(--accent))' }} />
+                <Cpu size={15} style={{ color: 'rgb(var(--accent2))' }} />
               )}
               <div>
                 <div style={{ fontSize: '9.5px', color: 'rgb(var(--mute))', textTransform: 'uppercase' }}>
                   Track
                 </div>
                 <div style={{ fontSize: '12.5px', fontWeight: 700 }}>
-                  {track === 'dsa' ? 'DSA Visual' : 'LLD & HLD Visual'}
+                  {track === 'foundations'
+                    ? 'Foundations Visual'
+                    : track === 'dsa'
+                      ? 'DSA Visual'
+                      : 'LLD & HLD Visual'}
                 </div>
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: '4px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '4px' }}>
+              <button
+                type="button"
+                onClick={() => selectItem('foundations', selectedFoundationsId)}
+                className="ui-chip"
+                style={{
+                  justifyContent: 'center',
+                  padding: '3px 6px',
+                  fontSize: '10px',
+                  borderColor: track === 'foundations' ? 'rgb(var(--done-stroke))' : 'rgb(var(--ink) / 0.1)',
+                  background: track === 'foundations' ? 'rgb(var(--done-stroke) / 0.12)' : 'transparent',
+                  color: track === 'foundations' ? 'rgb(var(--done-stroke))' : 'rgb(var(--mute))',
+                  fontWeight: track === 'foundations' ? 700 : 500,
+                }}
+              >
+                Found.
+              </button>
               <button
                 type="button"
                 onClick={() => selectItem('dsa', selectedDsaId)}
                 className="ui-chip"
                 style={{
-                  padding: '2px 7px',
+                  justifyContent: 'center',
+                  padding: '3px 6px',
                   fontSize: '10px',
-                  borderColor: track === 'dsa' ? 'rgb(var(--accent))' : 'transparent',
+                  borderColor: track === 'dsa' ? 'rgb(var(--accent))' : 'rgb(var(--ink) / 0.1)',
+                  background: track === 'dsa' ? 'rgb(var(--accent) / 0.12)' : 'transparent',
                   color: track === 'dsa' ? 'rgb(var(--accent))' : 'rgb(var(--mute))',
+                  fontWeight: track === 'dsa' ? 700 : 500,
                 }}
               >
                 DSA
@@ -645,10 +715,13 @@ export const App: React.FC = () => {
                 onClick={() => selectItem('system-design', selectedSdId)}
                 className="ui-chip"
                 style={{
-                  padding: '2px 7px',
+                  justifyContent: 'center',
+                  padding: '3px 6px',
                   fontSize: '10px',
-                  borderColor: track === 'system-design' ? 'rgb(var(--accent))' : 'transparent',
-                  color: track === 'system-design' ? 'rgb(var(--accent))' : 'rgb(var(--mute))',
+                  borderColor: track === 'system-design' ? 'rgb(var(--accent2))' : 'rgb(var(--ink) / 0.1)',
+                  background: track === 'system-design' ? 'rgb(var(--accent2) / 0.12)' : 'transparent',
+                  color: track === 'system-design' ? 'rgb(var(--accent2))' : 'rgb(var(--mute))',
+                  fontWeight: track === 'system-design' ? 700 : 500,
                 }}
               >
                 LLD
@@ -659,7 +732,78 @@ export const App: React.FC = () => {
 
         {/* Collapsible Section Tree */}
         <div style={{ flex: 1, overflowY: 'auto', padding: '0.65rem 0.6rem' }}>
-          {track === 'dsa'
+          {track === 'foundations'
+            ? FOUNDATIONS_TOPICS.map((topic) => {
+                const items = FOUNDATIONS_PROBLEMS.filter((p) => p.patternId === topic.id);
+                const isCollapsed = Boolean(collapsedGroups[topic.id]);
+                return (
+                  <div key={topic.id} style={{ marginBottom: '0.85rem' }}>
+                    <button
+                      type="button"
+                      onClick={() => toggleSidebarGroup(topic.id)}
+                      style={{
+                        width: '100%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.35rem',
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: '10px',
+                        fontWeight: 700,
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.08em',
+                        color: 'rgb(var(--mute))',
+                        padding: '0.25rem 0.35rem',
+                        marginBottom: '0.2rem',
+                      }}
+                    >
+                      <ChevronDown
+                        size={11}
+                        style={{
+                          transform: isCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)',
+                          transition: 'transform 160ms ease',
+                        }}
+                      />
+                      <span>{topic.title}</span>
+                    </button>
+                    {!isCollapsed && (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                        {items.map((item) => {
+                          const active = item.id === currentFoundations.id;
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => selectItem('foundations', item.id)}
+                              style={{
+                                width: '100%',
+                                textAlign: 'left',
+                                padding: '0.42rem 0.65rem',
+                                borderRadius: '6px',
+                                fontSize: '12.5px',
+                                fontWeight: active ? 600 : 400,
+                                background: active ? 'rgb(var(--ink) / 0.08)' : 'transparent',
+                                color: active ? 'rgb(var(--ink))' : 'rgb(var(--mute))',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                gap: '0.4rem',
+                              }}
+                            >
+                              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                {item.title}
+                              </span>
+                              {solvedIds.has(item.id) && (
+                                <CheckCircle2 size={12} style={{ color: 'rgb(var(--done-stroke))', flexShrink: 0 }} />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            : track === 'dsa'
             ? DSA_PATTERNS.map((pat) => {
                 const items = DSA_PROBLEMS.filter((p) => p.patternId === pat.id);
                 const isCollapsed = Boolean(collapsedGroups[pat.id]);
@@ -842,31 +986,46 @@ export const App: React.FC = () => {
               <Home size={13} />
             </button>
             <span style={{ color: 'rgb(var(--mute))' }}>
-              {track === 'dsa' ? '/dsa' : '/system-design'}
+              {track === 'foundations' ? '/foundations' : track === 'dsa' ? '/dsa' : '/system-design'}
             </span>
             <span style={{ color: 'rgb(var(--mute) / 0.5)' }}>›</span>
             <span style={{ fontWeight: 600, color: 'rgb(var(--ink))' }}>{currentGroupTitle}</span>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              onClick={() => navigateToPath(track === 'dsa' ? '/system-design' : '/dsa')}
-              className="nav-link"
-              style={{ padding: '0.25rem 0.6rem', fontSize: '12px' }}
-            >
-              {track === 'dsa' ? (
-                <>
-                  <Cpu size={13} style={{ color: 'rgb(var(--accent2))' }} />
-                  <span>System Design</span>
-                </>
-              ) : (
-                <>
-                  <Code2 size={13} style={{ color: 'rgb(var(--accent))' }} />
-                  <span>DSA Stages</span>
-                </>
-              )}
-            </button>
+            {track !== 'foundations' && (
+              <button
+                type="button"
+                onClick={() => navigateToPath('/foundations')}
+                className="nav-link"
+                style={{ padding: '0.25rem 0.6rem', fontSize: '12px' }}
+              >
+                <BookOpen size={13} style={{ color: 'rgb(var(--done-stroke))' }} />
+                <span>Foundations</span>
+              </button>
+            )}
+            {track !== 'dsa' && (
+              <button
+                type="button"
+                onClick={() => navigateToPath('/dsa')}
+                className="nav-link"
+                style={{ padding: '0.25rem 0.6rem', fontSize: '12px' }}
+              >
+                <Code2 size={13} style={{ color: 'rgb(var(--accent))' }} />
+                <span>DSA Stages</span>
+              </button>
+            )}
+            {track !== 'system-design' && (
+              <button
+                type="button"
+                onClick={() => navigateToPath('/system-design')}
+                className="nav-link"
+                style={{ padding: '0.25rem 0.6rem', fontSize: '12px' }}
+              >
+                <Cpu size={13} style={{ color: 'rgb(var(--accent2))' }} />
+                <span>System Design</span>
+              </button>
+            )}
 
             <button
               type="button"
@@ -1301,11 +1460,11 @@ export const App: React.FC = () => {
                     padding: '0.5rem 0.25rem',
                   }}
                 >
-                  {track === 'dsa' && dsaStep && (
+                  {isVisualCodeTrack && dsaStep && (
                     <DsaVisualizer
-                      renderMode={currentDsa.render ?? 'cells'}
+                      renderMode={currentCodeProblem.render ?? 'cells'}
                       step={dsaStep}
-                      defaultInput={currentDsa.input}
+                      defaultInput={currentCodeProblem.input}
                       highlightedVar={highlightedVar}
                     />
                   )}
