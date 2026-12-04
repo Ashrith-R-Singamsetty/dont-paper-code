@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Clock,
   Code2,
+  Compass,
   Download,
   Flame,
   Moon,
@@ -19,6 +20,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { DSA_PATTERNS, DSA_PROBLEMS } from '../../data/dsaProblems';
+import { FOUNDATION_CHAPTERS } from '../foundations/foundationsCatalog';
 import { CURATED_PLAYLISTS } from '../../data/playlists';
 import { TrackKind } from '../../types/curriculum';
 
@@ -146,6 +148,19 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
   const solvedDsaCount = DSA_PROBLEMS.filter((p) => solvedIds.has(p.id)).length;
   const dsaPercent = Math.round((solvedDsaCount / totalDsa) * 100);
 
+  const foundationsDoneCount = useMemo(() => {
+    try {
+      const raw = localStorage.getItem('dpc:foundations_done');
+      const arr = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(arr)) return 0;
+      const validIds = new Set(FOUNDATION_CHAPTERS.map((c) => c.id));
+      return arr.filter((id) => typeof id === 'string' && validIds.has(id)).length;
+    } catch {
+      return 0;
+    }
+  }, []);
+  const foundationsPercent = Math.round((foundationsDoneCount / FOUNDATION_CHAPTERS.length) * 100);
+
   const totalProblems = totalDsa;
   const totalSolved = solvedDsaCount;
   const overallPercent = Math.round((totalSolved / totalProblems) * 100);
@@ -243,6 +258,14 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
             <button
               type="button"
+              onClick={() => onNavigate('/foundations')}
+              className="nav-link"
+            >
+              <Compass size={14} style={{ color: 'rgb(var(--done-stroke))' }} />
+              <span>Foundations</span>
+            </button>
+            <button
+              type="button"
               onClick={() => onNavigate('/dsa')}
               className="nav-link"
             >
@@ -323,6 +346,39 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
             <div style={{ height: '5px', background: 'rgb(var(--ink) / 0.08)', borderRadius: '999px', overflow: 'hidden' }}>
               <div style={{ width: `${overallPercent}%`, height: '100%', background: 'rgb(var(--accent))', transition: 'width 300ms ease' }} />
             </div>
+          </div>
+
+          {/* Visual Foundations Progress Card */}
+          <div className="sketch-border-soft" style={{ background: 'rgb(var(--surface))', padding: '1.25rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+              <span style={{ fontSize: '12.5px', color: 'rgb(var(--mute))', fontWeight: 600 }}>VISUAL FOUNDATIONS</span>
+              <Compass size={16} style={{ color: 'rgb(var(--done-stroke))' }} />
+            </div>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.45rem', marginBottom: '0.75rem' }}>
+              <span style={{ fontFamily: 'var(--font-hand)', fontSize: '2.2rem', fontWeight: 800 }}>
+                {foundationsDoneCount}
+              </span>
+              <span style={{ fontSize: '13px', color: 'rgb(var(--mute))' }}>
+                / {FOUNDATION_CHAPTERS.length} chapters ({foundationsPercent}%)
+              </span>
+            </div>
+            <div style={{ height: '5px', background: 'rgb(var(--ink) / 0.08)', borderRadius: '999px', overflow: 'hidden', marginBottom: '0.55rem' }}>
+              <div style={{ width: `${foundationsPercent}%`, height: '100%', background: 'rgb(var(--done-stroke))', transition: 'width 300ms ease' }} />
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('/foundations')}
+              style={{
+                fontSize: '11.5px',
+                fontWeight: 600,
+                color: 'rgb(var(--done-stroke))',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+              }}
+            >
+              Open Visual Labs <ArrowRight size={12} />
+            </button>
           </div>
 
           {/* DSA Patterns Card */}

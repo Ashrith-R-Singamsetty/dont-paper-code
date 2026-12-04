@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   Code2,
+  Compass,
   Flame,
   Layers,
   Moon,
@@ -88,6 +89,14 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <button
+              type="button"
+              onClick={() => onNavigate('/foundations')}
+              className="ui-chip"
+              style={{ padding: '0.32rem 0.7rem' }}
+            >
+              <Compass size={13} style={{ color: 'rgb(var(--done-stroke))' }} /> /foundations
+            </button>
             <button
               type="button"
               onClick={() => onNavigate('/dsa')}

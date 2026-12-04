@@ -1,7 +1,7 @@
 {
-  "name": "Don't Paper Code — Visual DSA & Aptitude Studio",
+  "name": "Don't Paper Code — Visual Foundations, DSA & Aptitude Studio",
   "short_name": "Don't Paper Code",
-  "description": "Interactive visual learning studio for DSA Patterns and Aptitude. Offline-ready for flights and mobile study.",
+  "description": "Interactive visual learning studio for Programming Foundations, DSA Patterns, and Aptitude. Offline-ready for flights and mobile study.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -30,6 +30,12 @@
     }
   ],
   "shortcuts": [
+    {
+      "name": "Visual Foundations",
+      "short_name": "Foundations",
+      "description": "Explore 10 language-free visual programming labs before DSA",
+      "url": "/foundations"
+    },
     {
       "name": "DSA Patterns",
       "short_name": "DSA",

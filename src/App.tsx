@@ -6,6 +6,7 @@ import {
   ChevronRight,
   CheckCircle2,
   Code2,
+  Compass,
   Eye,
   EyeOff,
   Flame,
@@ -27,6 +28,9 @@ import { PlaybackBar } from './components/stage/PlaybackBar';
 import { LandingView } from './components/stage/LandingView';
 
 // Code-split heavy views into lazy chunks so initial load remains ultra-fast
+const FoundationsView = React.lazy(() =>
+  import('./components/foundations/FoundationsView').then((m) => ({ default: m.FoundationsView }))
+);
 const AptitudeView = React.lazy(() =>
   import('./components/stage/AptitudeView').then((m) => ({ default: m.AptitudeView }))
 );
@@ -49,7 +53,7 @@ const PwaBanner = React.lazy(() =>
   import('./components/stage/PwaBanner').then((m) => ({ default: m.PwaBanner }))
 );
 
-type PageRoute = 'landing' | 'dsa' | 'design-system' | 'aptitude' | 'progress';
+type PageRoute = 'landing' | 'foundations' | 'dsa' | 'design-system' | 'aptitude' | 'progress';
 
 interface QueryParams {
   step?: number;
@@ -83,8 +87,13 @@ function parseQueryParams(search: string): QueryParams {
 function parseLocationPath(pathname: string): {
   route: PageRoute;
   dsaId?: string;
+  foundationChapterId?: string;
 } {
   const clean = pathname.replace(/\/+$/, '') || '/';
+  if (clean === '/foundations' || clean.startsWith('/foundations/')) {
+    const slug = clean.slice('/foundations/'.length);
+    return { route: 'foundations', foundationChapterId: slug || undefined };
+  }
   if (clean === '/progress') {
     return { route: 'progress' };
   }
@@ -110,6 +119,9 @@ export const App: React.FC = () => {
     return (localStorage.getItem('dpc:theme') as 'light' | 'dark') || 'dark';
   });
   const [viewMode, setViewMode] = useState<PageRoute>(initialParsed.route);
+  const [selectedFoundationChapterId, setSelectedFoundationChapterId] = useState<string | undefined>(
+    initialParsed.foundationChapterId
+  );
   const [selectedDsaId, setSelectedDsaId] = useState<string>(
     initialParsed.dsaId ?? DSA_PROBLEMS[0].id
   );
@@ -205,6 +217,9 @@ export const App: React.FC = () => {
     const parsed = parseLocationPath(path);
     const q = parseQueryParams(search ? `?${search}` : '');
     setViewMode(parsed.route);
+    if (parsed.route === 'foundations') {
+      setSelectedFoundationChapterId(parsed.foundationChapterId);
+    }
     if (parsed.route === 'dsa' && parsed.dsaId) {
       setSelectedDsaId(parsed.dsaId);
     }
@@ -233,6 +248,9 @@ export const App: React.FC = () => {
       const parsed = parseLocationPath(window.location.pathname);
       const q = parseQueryParams(window.location.search);
       setViewMode(parsed.route);
+      if (parsed.route === 'foundations') {
+        setSelectedFoundationChapterId(parsed.foundationChapterId);
+      }
       if (parsed.route === 'dsa' && parsed.dsaId) {
         setSelectedDsaId(parsed.dsaId);
       }
@@ -323,6 +341,45 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [viewMode, totalSteps]);
 
+  if (viewMode === 'foundations') {
+    return (
+      <React.Suspense
+        fallback={
+          <div
+            style={{
+              height: '100vh',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '13px',
+              color: 'rgb(var(--mute))',
+            }}
+          >
+            Loading Visual Foundations Studio...
+          </div>
+        }
+      >
+        <FoundationsView
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+          onNavigate={navigateToPath}
+          onLaunchDsa={(dsaId) => selectItem('dsa', dsaId)}
+          initialChapterId={selectedFoundationChapterId}
+        />
+        {searchOpen && (
+          <CommandPalette
+            open={searchOpen}
+            onClose={() => setSearchOpen(false)}
+            onSelect={selectItem}
+            onNavigate={navigateToPath}
+          />
+        )}
+        <PwaBanner />
+      </React.Suspense>
+    );
+  }
+
   if (viewMode === 'aptitude') {
     return (
       <React.Suspense
@@ -346,6 +403,7 @@ export const App: React.FC = () => {
           theme={theme}
           onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
           onNavigateHome={() => navigateToPath('/')}
+          onNavigateFoundations={() => navigateToPath('/foundations')}
           onNavigateDSA={() => navigateToPath('/dsa')}
           onNavigateDesignSystem={() => navigateToPath('/design-system')}
         />
@@ -354,6 +412,7 @@ export const App: React.FC = () => {
             open={searchOpen}
             onClose={() => setSearchOpen(false)}
             onSelect={selectItem}
+            onNavigate={navigateToPath}
           />
         )}
         <PwaBanner />
@@ -390,6 +449,7 @@ export const App: React.FC = () => {
             open={searchOpen}
             onClose={() => setSearchOpen(false)}
             onSelect={selectItem}
+            onNavigate={navigateToPath}
           />
         )}
         <PwaBanner />
@@ -429,6 +489,7 @@ export const App: React.FC = () => {
             open={searchOpen}
             onClose={() => setSearchOpen(false)}
             onSelect={selectItem}
+            onNavigate={navigateToPath}
           />
         )}
         <PwaBanner />
@@ -453,6 +514,7 @@ export const App: React.FC = () => {
               open={searchOpen}
               onClose={() => setSearchOpen(false)}
               onSelect={selectItem}
+              onNavigate={navigateToPath}
             />
           )}
           <PwaBanner />
@@ -552,21 +614,39 @@ export const App: React.FC = () => {
                 <div style={{ fontSize: '12.5px', fontWeight: 700 }}>DSA Visual</div>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => navigateToPath('/aptitude')}
-              className="ui-chip"
-              style={{
-                padding: '3px 7px',
-                fontSize: '10px',
-                borderColor: 'rgb(var(--ink) / 0.12)',
-                color: 'rgb(var(--sketch))',
-                fontWeight: 600,
-              }}
-              title="Switch to Aptitude Studio"
-            >
-              Aptitude
-            </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+              <button
+                type="button"
+                onClick={() => navigateToPath('/foundations')}
+                className="ui-chip"
+                style={{
+                  padding: '3px 6px',
+                  fontSize: '10px',
+                  borderColor: 'rgb(var(--done-stroke) / 0.35)',
+                  background: 'rgb(var(--done-bg))',
+                  color: 'rgb(var(--done-stroke))',
+                  fontWeight: 700,
+                }}
+                title="Open Visual Foundations Stage"
+              >
+                Foundations
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateToPath('/aptitude')}
+                className="ui-chip"
+                style={{
+                  padding: '3px 6px',
+                  fontSize: '10px',
+                  borderColor: 'rgb(var(--ink) / 0.12)',
+                  color: 'rgb(var(--sketch))',
+                  fontWeight: 600,
+                }}
+                title="Switch to Aptitude Studio"
+              >
+                Aptitude
+              </button>
+            </div>
           </div>
         </div>
 
@@ -689,6 +769,17 @@ export const App: React.FC = () => {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={() => navigateToPath('/foundations')}
+              className="nav-link"
+              style={{ padding: '0.25rem 0.6rem', fontSize: '12px' }}
+              title="Learn pre-DSA programming concepts visually with zero code syntax"
+            >
+              <Compass size={13} style={{ color: 'rgb(var(--done-stroke))' }} />
+              <span>Foundations</span>
+            </button>
+
             <button
               type="button"
               onClick={() => navigateToPath('/aptitude')}
@@ -1336,6 +1427,7 @@ export const App: React.FC = () => {
             open={searchOpen}
             onClose={() => setSearchOpen(false)}
             onSelect={selectItem}
+            onNavigate={navigateToPath}
           />
         )}
         {customInputOpen && (

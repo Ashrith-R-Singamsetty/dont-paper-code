@@ -1,15 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { DSA_PROBLEMS } from '../../data/dsaProblems';
+import { FOUNDATION_CHAPTERS } from '../foundations/foundationsCatalog';
 import { TrackKind } from '../../types/curriculum';
 
 interface CommandPaletteProps {
   open: boolean;
   onClose: () => void;
   onSelect: (track: TrackKind, id: string) => void;
+  onNavigate?: (path: string) => void;
 }
 
-export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, onSelect }) => {
+export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, onSelect, onNavigate }) => {
   const [query, setQuery] = useState('');
 
   useEffect(() => {
@@ -19,6 +21,15 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, o
   if (!open) return null;
 
   const q = query.trim().toLowerCase();
+
+  const foundationMatches = FOUNDATION_CHAPTERS.filter(
+    (c) =>
+      !q ||
+      c.title.toLowerCase().includes(q) ||
+      c.shortTitle.toLowerCase().includes(q) ||
+      c.metaphor.toLowerCase().includes(q) ||
+      c.tagline.toLowerCase().includes(q)
+  );
 
   const dsaMatches = DSA_PROBLEMS.filter(
     (p) =>
@@ -69,7 +80,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, o
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search DSA problems, patterns, or companies..."
+            placeholder="Search Foundations chapters, DSA problems, or companies..."
             style={{
               flex: 1,
               border: 'none',
@@ -85,6 +96,62 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, o
 
         {/* Results List */}
         <div style={{ maxHeight: '380px', overflowY: 'auto', padding: '0.6rem' }}>
+          {foundationMatches.length > 0 && onNavigate && (
+            <div style={{ marginBottom: '0.65rem' }}>
+              <div
+                style={{
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '10px',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.08em',
+                  color: 'rgb(var(--done-stroke))',
+                  fontWeight: 700,
+                  padding: '0.25rem 0.5rem',
+                }}
+              >
+                Visual Foundations ({foundationMatches.length})
+              </div>
+              {foundationMatches.map((chap) => (
+                <button
+                  key={chap.id}
+                  type="button"
+                  onClick={() => {
+                    onNavigate(`/foundations/${chap.id}`);
+                    onClose();
+                  }}
+                  style={{
+                    width: '100%',
+                    textAlign: 'left',
+                    padding: '0.52rem 0.65rem',
+                    borderRadius: '8px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '0.5rem',
+                  }}
+                >
+                  <div>
+                    <div style={{ fontWeight: 600, fontSize: '13.5px' }}>
+                      {chap.number}. {chap.title}
+                    </div>
+                    <div style={{ fontSize: '11.5px', color: 'rgb(var(--mute))' }}>{chap.metaphor}</div>
+                  </div>
+                  <span
+                    className="ui-chip"
+                    style={{
+                      borderColor: 'rgb(var(--done-stroke) / 0.45)',
+                      background: 'rgb(var(--done-bg))',
+                      color: 'rgb(var(--done-stroke))',
+                      fontWeight: 700,
+                    }}
+                  >
+                    Visual Lab
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+
           {dsaMatches.length > 0 ? (
             <div style={{ marginBottom: '0.25rem' }}>
               <div
@@ -126,7 +193,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, o
                 </button>
               ))}
             </div>
-          ) : (
+          ) : foundationMatches.length === 0 ? (
             <div
               style={{
                 padding: '1.5rem',
@@ -135,9 +202,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, o
                 color: 'rgb(var(--mute))',
               }}
             >
-              No matching DSA problems found.
+              No matching chapters or DSA problems found.
             </div>
-          )}
+          ) : null}
         </div>
       </div>
     </div>

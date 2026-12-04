@@ -12,6 +12,9 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          if (id.includes('components/foundations/FoundationsView') || id.includes('components/foundations/playgrounds')) {
+            return 'studio-foundations';
+          }
           if (id.includes('foundationsProblems') || id.includes('data/foundations')) {
             return 'curriculum-foundations';
           }

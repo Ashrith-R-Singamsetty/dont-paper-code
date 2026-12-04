@@ -6,6 +6,7 @@ import {
   ChevronDown,
   ChevronUp,
   Code2,
+  Compass,
   Flame,
   FlaskConical,
   Moon,
@@ -18,6 +19,7 @@ import {
   X,
 } from 'lucide-react';
 import { DSA_PATTERNS, DSA_PROBLEMS } from '../../data/dsaProblems';
+import { FOUNDATION_CHAPTERS } from '../foundations/foundationsCatalog';
 import { CURATED_PLAYLISTS, getPlaylistMatches } from '../../data/playlists';
 import { TrackKind } from '../../types/curriculum';
 
@@ -140,7 +142,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   letterSpacing: '0.02em',
                 }}
               >
-                Visual DSA · Aptitude Studio
+                Foundations · Visual DSA · Aptitude
               </div>
             </div>
           </button>
@@ -148,6 +150,14 @@ export const LandingView: React.FC<LandingViewProps> = ({
           {/* Clean Navigation & Utility Controls */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
             <nav style={{ display: 'flex', alignItems: 'center', gap: '0.2rem' }}>
+              <button
+                type="button"
+                onClick={() => onNavigate('/foundations')}
+                className="nav-link"
+              >
+                <Compass size={14} style={{ color: 'rgb(var(--done-stroke))' }} />
+                <span>Foundations</span>
+              </button>
               <button
                 type="button"
                 onClick={() => onNavigate('/dsa')}
@@ -274,7 +284,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 </span>
                 <span style={{ width: '3px', height: '3px', borderRadius: '50%', background: 'currentColor', opacity: 0.6 }} />
                 <span style={{ color: 'rgb(var(--sketch))', fontWeight: 500 }}>
-                  {DSA_PROBLEMS.length} DSA Stages · Timed Aptitude Studio
+                  {FOUNDATION_CHAPTERS.length} Visual Foundations · {DSA_PROBLEMS.length} DSA Stages · Aptitude Studio
                 </span>
               </div>
             </div>
@@ -294,12 +304,24 @@ export const LandingView: React.FC<LandingViewProps> = ({
             </h1>
 
             <p style={{ fontSize: '1rem', color: 'rgb(var(--sketch))', lineHeight: 1.62, maxWidth: '560px' }}>
-              Step through every pointer shift, sliding window, and recursive call frame before writing syntax — and
-              sharpen exam speed with timed mocks. Built with a unified interactive stage for{' '}
-              <strong>DSA Patterns</strong> and <strong>Aptitude</strong>.
+              New to coding? Start with language-free <strong>Visual Foundations</strong> (loops, recursion, sorting,
+              and OOP with zero syntax) — then step through <strong>DSA Patterns</strong> and timed{' '}
+              <strong>Aptitude</strong> mocks.
             </p>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.25rem' }}>
+              <button
+                type="button"
+                onClick={() => onNavigate('/foundations')}
+                className="cc-btn-outline"
+                style={{
+                  borderColor: 'rgb(var(--done-stroke) / 0.65)',
+                  background: 'rgb(var(--done-bg))',
+                  color: 'rgb(var(--done-stroke))',
+                }}
+              >
+                <Compass size={14} /> Visual Foundations
+              </button>
               <button
                 type="button"
                 onClick={() => onLaunchWorkspace('dsa', DSA_PROBLEMS[0].id)}
@@ -496,6 +518,84 @@ export const LandingView: React.FC<LandingViewProps> = ({
               >
                 Step {heroStepIdx + 1}/2
               </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Pre-DSA Visual Foundations Spotlight Card */}
+        <section style={{ marginBottom: '2.25rem' }}>
+          <div
+            className="sketch-border-soft"
+            style={{
+              padding: '1.25rem 1.4rem',
+              background: 'rgb(var(--surface))',
+              borderColor: 'rgb(var(--done-stroke) / 0.4)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '0.95rem',
+            }}
+          >
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.85rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem', maxWidth: '680px' }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+                  <span
+                    className="ui-chip"
+                    style={{
+                      fontWeight: 700,
+                      borderColor: 'rgb(var(--done-stroke) / 0.5)',
+                      background: 'rgb(var(--done-bg))',
+                      color: 'rgb(var(--done-stroke))',
+                    }}
+                  >
+                    <Compass size={12} /> STAGE 0 · LANGUAGE-FREE VISUAL FOUNDATIONS
+                  </span>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'rgb(var(--mute))' }}>
+                    Zero code syntax · 10 interactive sandboxes
+                  </span>
+                </div>
+                <h2 style={{ fontFamily: 'var(--font-hand)', fontSize: '1.3rem', fontWeight: 800, lineHeight: 1.2 }}>
+                  New to programming before DSA? Build pure visual intuition first.
+                </h2>
+                <p style={{ fontSize: '13px', color: 'rgb(var(--sketch))', lineHeight: 1.55 }}>
+                  Play directly with memory lockers, logic gates, loop conveyors, sorting bars, Russian-doll recursion,
+                  and OOP robot blueprints — designed separately from DSA so every core concept clicks visually.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => onNavigate('/foundations')}
+                className="cc-btn-solid"
+                style={{
+                  background: 'rgb(var(--done-stroke))',
+                  color: '#fff',
+                  padding: '0.6rem 1.1rem',
+                  fontSize: '13px',
+                }}
+              >
+                Open Foundations Stage <ArrowRight size={14} />
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.42rem' }}>
+              {FOUNDATION_CHAPTERS.map((chap) => (
+                <button
+                  key={chap.id}
+                  type="button"
+                  onClick={() => onNavigate(`/foundations/${chap.id}`)}
+                  className="ui-chip"
+                  style={{
+                    padding: '0.3rem 0.65rem',
+                    fontSize: '11.5px',
+                    fontWeight: 600,
+                    background: 'rgb(var(--surface-alt))',
+                    color: 'rgb(var(--ink))',
+                  }}
+                >
+                  <span style={{ color: 'rgb(var(--done-stroke))', fontWeight: 800 }}>{chap.number}</span>
+                  <span>{chap.shortTitle}</span>
+                </button>
+              ))}
             </div>
           </div>
         </section>
