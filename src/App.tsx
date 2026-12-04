@@ -1,13 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   BarChart3,
-  BookOpen,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   CheckCircle2,
   Code2,
-  Cpu,
   Eye,
   EyeOff,
   Flame,
@@ -21,16 +19,12 @@ import {
   Sparkles,
   Sun,
 } from 'lucide-react';
-import { FOUNDATIONS_PROBLEMS, FOUNDATIONS_TOPICS } from './data/foundationsProblems';
 import { DSA_PATTERNS, DSA_PROBLEMS } from './data/dsaProblems';
-import { SYSTEM_DESIGN_LESSONS, SYSTEM_DESIGN_MODULES } from './data/systemDesignLessons';
 import { DsaApproach, TrackKind } from './types/curriculum';
 import { DsaVisualizer } from './components/visualizers/DsaVisualizer';
-import { SystemDesignVisualizer } from './components/visualizers/SystemDesignVisualizer';
 import { PracticePanel } from './components/stage/PracticePanel';
 import { PlaybackBar } from './components/stage/PlaybackBar';
 import { LandingView } from './components/stage/LandingView';
-import { MarkdownRenderer } from './components/stage/MarkdownRenderer';
 
 // Code-split heavy views into lazy chunks so initial load remains ultra-fast
 const AptitudeView = React.lazy(() =>
@@ -55,19 +49,17 @@ const PwaBanner = React.lazy(() =>
   import('./components/stage/PwaBanner').then((m) => ({ default: m.PwaBanner }))
 );
 
-type PageRoute = 'landing' | 'foundations' | 'dsa' | 'system-design' | 'design-system' | 'aptitude' | 'progress';
+type PageRoute = 'landing' | 'dsa' | 'design-system' | 'aptitude' | 'progress';
 
 interface QueryParams {
   step?: number;
   approach?: number;
-  mode?: 'watch' | 'read';
 }
 
 function parseQueryParams(search: string): QueryParams {
   const params = new URLSearchParams(search);
   const stepVal = params.get('step');
   const approachVal = params.get('approach');
-  const modeVal = params.get('mode');
 
   let step: number | undefined;
   if (stepVal !== null) {
@@ -85,15 +77,12 @@ function parseQueryParams(search: string): QueryParams {
     }
   }
 
-  const mode = modeVal === 'read' || modeVal === 'watch' ? modeVal : undefined;
-  return { step, approach, mode };
+  return { step, approach };
 }
 
 function parseLocationPath(pathname: string): {
   route: PageRoute;
-  foundationsId?: string;
   dsaId?: string;
-  sdId?: string;
 } {
   const clean = pathname.replace(/\/+$/, '') || '/';
   if (clean === '/progress') {
@@ -105,26 +94,10 @@ function parseLocationPath(pathname: string): {
   if (clean === '/aptitude' || clean.startsWith('/aptitude/')) {
     return { route: 'aptitude' };
   }
-  if (clean === '/foundations' || clean.startsWith('/foundations/')) {
-    const slug = clean.slice('/foundations/'.length);
-    const match = slug ? FOUNDATIONS_PROBLEMS.find((p) => p.id === slug) : undefined;
-    return { route: 'foundations', foundationsId: match?.id };
-  }
   if (clean === '/dsa' || clean.startsWith('/dsa/')) {
     const slug = clean.slice('/dsa/'.length);
     const match = slug ? DSA_PROBLEMS.find((p) => p.id === slug) : undefined;
     return { route: 'dsa', dsaId: match?.id };
-  }
-  if (
-    clean === '/system-design' ||
-    clean.startsWith('/system-design/') ||
-    clean === '/lld' ||
-    clean.startsWith('/lld/')
-  ) {
-    const parts = clean.split('/').filter(Boolean);
-    const slug = parts.length >= 2 ? parts[parts.length - 1] : undefined;
-    const match = slug ? SYSTEM_DESIGN_LESSONS.find((l) => l.id === slug) : undefined;
-    return { route: 'system-design', sdId: match?.id };
   }
   return { route: 'landing' };
 }
@@ -137,21 +110,8 @@ export const App: React.FC = () => {
     return (localStorage.getItem('dpc:theme') as 'light' | 'dark') || 'dark';
   });
   const [viewMode, setViewMode] = useState<PageRoute>(initialParsed.route);
-  const [track, setTrack] = useState<TrackKind>(
-    initialParsed.route === 'foundations'
-      ? 'foundations'
-      : initialParsed.route === 'dsa'
-        ? 'dsa'
-        : 'system-design'
-  );
-  const [selectedFoundationsId, setSelectedFoundationsId] = useState<string>(
-    initialParsed.foundationsId ?? FOUNDATIONS_PROBLEMS[0].id
-  );
   const [selectedDsaId, setSelectedDsaId] = useState<string>(
     initialParsed.dsaId ?? DSA_PROBLEMS[0].id
-  );
-  const [selectedSdId, setSelectedSdId] = useState<string>(
-    initialParsed.sdId ?? SYSTEM_DESIGN_LESSONS[0].id
   );
 
   const [approachIdx, setApproachIdx] = useState(initialQuery.approach ?? 0);
@@ -159,7 +119,6 @@ export const App: React.FC = () => {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
 
-  const [sdMode, setSdMode] = useState<'watch' | 'read'>(initialQuery.mode ?? 'watch');
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [searchOpen, setSearchOpen] = useState(false);
   const [copiedShareLink, setCopiedShareLink] = useState(false);
@@ -223,32 +182,16 @@ export const App: React.FC = () => {
     setCollapsedGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
   };
 
-  // Current active item
-  const currentFoundations = useMemo(
-    () => FOUNDATIONS_PROBLEMS.find((p) => p.id === selectedFoundationsId) ?? FOUNDATIONS_PROBLEMS[0],
-    [selectedFoundationsId]
-  );
+  // Current active DSA problem
   const currentDsa = useMemo(
     () => DSA_PROBLEMS.find((p) => p.id === selectedDsaId) ?? DSA_PROBLEMS[0],
     [selectedDsaId]
   );
-  const currentSd = useMemo(
-    () => SYSTEM_DESIGN_LESSONS.find((l) => l.id === selectedSdId) ?? SYSTEM_DESIGN_LESSONS[0],
-    [selectedSdId]
+
+  const approaches = useMemo(
+    () => (customApproach ? [customApproach, ...currentDsa.approaches] : currentDsa.approaches),
+    [customApproach, currentDsa.approaches]
   );
-
-  const isVisualCodeTrack = track === 'foundations' || track === 'dsa';
-  const currentCodeProblem = track === 'foundations' ? currentFoundations : currentDsa;
-
-  const approaches = useMemo(() => {
-    if (track === 'foundations') {
-      return currentFoundations.approaches;
-    }
-    if (track === 'dsa') {
-      return customApproach ? [customApproach, ...currentDsa.approaches] : currentDsa.approaches;
-    }
-    return currentSd.approaches;
-  }, [track, customApproach, currentFoundations.approaches, currentDsa.approaches, currentSd.approaches]);
   const safeApproachIdx = Math.min(approachIdx, approaches.length - 1);
   const currentApproach = approaches[safeApproachIdx];
   const totalSteps = currentApproach.steps.length;
@@ -262,49 +205,26 @@ export const App: React.FC = () => {
     const parsed = parseLocationPath(path);
     const q = parseQueryParams(search ? `?${search}` : '');
     setViewMode(parsed.route);
-    if (parsed.route === 'foundations') {
-      setTrack('foundations');
-      if (parsed.foundationsId) setSelectedFoundationsId(parsed.foundationsId);
-    } else if (parsed.route === 'dsa') {
-      setTrack('dsa');
-      if (parsed.dsaId) setSelectedDsaId(parsed.dsaId);
-    } else if (parsed.route === 'system-design') {
-      setTrack('system-design');
-      if (parsed.sdId) setSelectedSdId(parsed.sdId);
+    if (parsed.route === 'dsa' && parsed.dsaId) {
+      setSelectedDsaId(parsed.dsaId);
     }
     setApproachIdx(q.approach ?? 0);
     setStepIdx(q.step ?? 0);
-    setSdMode(q.mode ?? 'watch');
     setPlaying(false);
   };
 
-  const selectItem = (targetTrack: TrackKind, id: string, targetStep = 0, targetApproach = 0) => {
-    setTrack(targetTrack);
-    const nextPath =
-      targetTrack === 'foundations'
-        ? `/foundations/${id}`
-        : targetTrack === 'dsa'
-          ? `/dsa/${id}`
-          : `/system-design/${id}`;
+  const selectItem = (_targetTrack: TrackKind, id: string, targetStep = 0, targetApproach = 0) => {
+    const nextPath = `/dsa/${id}`;
     const nextSearch = `?step=${targetStep + 1}${targetApproach > 0 ? `&approach=${targetApproach + 1}` : ''}`;
     const fullUrl = `${nextPath}${nextSearch}`;
     if (`${window.location.pathname}${window.location.search}` !== fullUrl) {
       window.history.pushState({}, '', fullUrl);
     }
-    if (targetTrack === 'foundations') {
-      setSelectedFoundationsId(id);
-      setViewMode('foundations');
-    } else if (targetTrack === 'dsa') {
-      setSelectedDsaId(id);
-      setViewMode('dsa');
-    } else {
-      setSelectedSdId(id);
-      setViewMode('system-design');
-    }
+    setSelectedDsaId(id);
+    setViewMode('dsa');
     setApproachIdx(targetApproach);
     setStepIdx(targetStep);
     setPlaying(false);
-    setSdMode('watch');
   };
 
   // Sync browser Back / Forward buttons (popstate)
@@ -313,28 +233,20 @@ export const App: React.FC = () => {
       const parsed = parseLocationPath(window.location.pathname);
       const q = parseQueryParams(window.location.search);
       setViewMode(parsed.route);
-      if (parsed.route === 'foundations') {
-        setTrack('foundations');
-        if (parsed.foundationsId) setSelectedFoundationsId(parsed.foundationsId);
-      } else if (parsed.route === 'dsa') {
-        setTrack('dsa');
-        if (parsed.dsaId) setSelectedDsaId(parsed.dsaId);
-      } else if (parsed.route === 'system-design') {
-        setTrack('system-design');
-        if (parsed.sdId) setSelectedSdId(parsed.sdId);
+      if (parsed.route === 'dsa' && parsed.dsaId) {
+        setSelectedDsaId(parsed.dsaId);
       }
       setApproachIdx(q.approach ?? 0);
       setStepIdx(q.step ?? 0);
-      setSdMode(q.mode ?? 'watch');
       setPlaying(false);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  // Synchronize active step, approach, and mode to URL query parameters in real time
+  // Synchronize active step and approach to URL query parameters in real time
   useEffect(() => {
-    if (viewMode !== 'foundations' && viewMode !== 'dsa' && viewMode !== 'system-design') return;
+    if (viewMode !== 'dsa') return;
 
     const currentPath = window.location.pathname;
     const params = new URLSearchParams();
@@ -344,9 +256,6 @@ export const App: React.FC = () => {
     if (safeApproachIdx > 0) {
       params.set('approach', String(safeApproachIdx + 1));
     }
-    if (track === 'system-design' && sdMode === 'read') {
-      params.set('mode', 'read');
-    }
 
     const newSearch = `?${params.toString()}`;
     const newUrl = `${currentPath}${newSearch}`;
@@ -354,7 +263,7 @@ export const App: React.FC = () => {
     if (`${window.location.pathname}${window.location.search}` !== newUrl) {
       window.history.replaceState({}, '', newUrl);
     }
-  }, [viewMode, safeStepIdx, safeApproachIdx, sdMode, track, selectedFoundationsId, selectedDsaId, selectedSdId]);
+  }, [viewMode, safeStepIdx, safeApproachIdx, selectedDsaId]);
 
   // Auto-advance timer when playing
   useEffect(() => {
@@ -370,12 +279,12 @@ export const App: React.FC = () => {
     return () => window.clearInterval(timer);
   }, [playing, speed, totalSteps]);
 
-  // Clear variable trace highlight, custom test case, and mock interview when switching problem or module
+  // Clear variable trace highlight, custom test case, and mock interview when switching problem
   useEffect(() => {
     setHighlightedVar(null);
     setCustomApproach(null);
     setMockInterviewActive(false);
-  }, [selectedFoundationsId, selectedDsaId, selectedSdId]);
+  }, [selectedDsaId]);
 
   useEffect(() => {
     setHighlightedVar(null);
@@ -389,7 +298,7 @@ export const App: React.FC = () => {
         setSearchOpen((v) => !v);
         return;
       }
-      if (viewMode !== 'foundations' && viewMode !== 'dsa' && viewMode !== 'system-design') return;
+      if (viewMode !== 'dsa') return;
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
@@ -437,9 +346,7 @@ export const App: React.FC = () => {
           theme={theme}
           onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
           onNavigateHome={() => navigateToPath('/')}
-          onNavigateFoundations={() => navigateToPath('/foundations')}
           onNavigateDSA={() => navigateToPath('/dsa')}
-          onNavigateSystemDesign={() => navigateToPath('/system-design')}
           onNavigateDesignSystem={() => navigateToPath('/design-system')}
         />
         {searchOpen && (
@@ -554,51 +461,31 @@ export const App: React.FC = () => {
     );
   }
 
-  const activeItemId = isVisualCodeTrack ? currentCodeProblem.id : currentSd.id;
-  const activeTitle = isVisualCodeTrack ? currentCodeProblem.title : currentSd.title;
-  const activeStatement = isVisualCodeTrack ? currentCodeProblem.statement : currentSd.statement;
-  const activeCompanies = (isVisualCodeTrack ? currentCodeProblem.companies : currentSd.companies) ?? [];
-  const activeDifficulty =
-    (isVisualCodeTrack
-      ? currentCodeProblem.leetcode?.difficulty ?? currentCodeProblem.difficulty
-      : currentSd.difficulty) ?? 'Medium';
-  const activeKindLabel = isVisualCodeTrack
-    ? `${currentCodeProblem.kind === 'concept' ? 'Concept' : 'Problem'} · ${activeDifficulty}`
-    : `${currentSd.kind === 'concept' ? 'Concept' : currentSd.kind === 'pattern' ? 'Pattern' : 'Case Study'} · ${activeDifficulty}`;
+  const activeItemId = currentDsa.id;
+  const activeTitle = currentDsa.title;
+  const activeStatement = currentDsa.statement;
+  const activeCompanies = currentDsa.companies ?? [];
+  const activeDifficulty = currentDsa.leetcode?.difficulty ?? currentDsa.difficulty ?? 'Medium';
+  const activeKindLabel = `${currentDsa.kind === 'concept' ? 'Concept' : 'Problem'} · ${activeDifficulty}`;
 
   const currentGroupTitle =
-    track === 'foundations'
-      ? FOUNDATIONS_TOPICS.find((t) => t.id === currentFoundations.patternId)?.title ?? 'Foundations Visual'
-      : track === 'dsa'
-        ? DSA_PATTERNS.find((p) => p.id === currentDsa.patternId)?.title ?? 'DSA Visual'
-        : SYSTEM_DESIGN_MODULES.find((m) => m.id === (currentSd.moduleId ?? currentSd.patternId))?.title ?? 'LLD Visual';
+    DSA_PATTERNS.find((p) => p.id === currentDsa.patternId)?.title ?? 'DSA Visual';
 
   const defaultRubric = {
     prompt: `Write the core pseudocode or design contract for "${activeTitle}".`,
     starterHint: '// Write your logic here...',
     requiredGroups: [{ concept: 'Core logic', keywords: ['(', '='], missingHint: 'Write a complete block.' }],
   };
-  const activeRubric = (isVisualCodeTrack ? currentCodeProblem.rubric : currentSd.rubric) ?? defaultRubric;
+  const activeRubric = currentDsa.rubric ?? defaultRubric;
 
-  const dsaStep = isVisualCodeTrack ? (currentApproach as DsaApproach).steps[safeStepIdx] : null;
-  const sdStep = track === 'system-design' ? currentSd.approaches[safeApproachIdx].steps[safeStepIdx] : null;
+  const dsaStep = currentApproach.steps[safeStepIdx];
+  const currentNarration = dsaStep?.narration ?? '';
+  const currentVars = dsaStep?.vars ?? [];
+  const currentCodeLines = currentApproach.pseudocode;
+  const currentCodeLine = dsaStep?.codeLine ?? 1;
+  const complexityBadge = `${currentApproach.complexity.time} · ${currentApproach.complexity.space}`;
 
-  const currentNarration = dsaStep ? dsaStep.narration : sdStep?.narration ?? '';
-  const currentVars = dsaStep ? dsaStep.vars : sdStep?.vars ?? [];
-  const currentCodeLines = isVisualCodeTrack
-    ? (currentApproach as DsaApproach).pseudocode
-    : currentSd.approaches[safeApproachIdx].code;
-  const currentCodeLine = (dsaStep ? dsaStep.codeLine : sdStep?.codeLine) ?? 1;
-  const complexityBadge = isVisualCodeTrack
-    ? `${(currentApproach as DsaApproach).complexity.time} · ${(currentApproach as DsaApproach).complexity.space}`
-    : currentSd.approaches[safeApproachIdx].badge;
-
-  const flatTrackList =
-    track === 'foundations'
-      ? FOUNDATIONS_PROBLEMS
-      : track === 'dsa'
-        ? DSA_PROBLEMS
-        : SYSTEM_DESIGN_LESSONS;
+  const flatTrackList = DSA_PROBLEMS;
   const currentItemIndex = flatTrackList.findIndex((i) => i.id === activeItemId);
 
   return (
@@ -643,7 +530,7 @@ export const App: React.FC = () => {
           </button>
         </div>
 
-        {/* Track Switcher Box */}
+        {/* Active Track Badge */}
         <div style={{ padding: '0 0.75rem 0.75rem', borderBottom: '1px solid rgb(var(--ink) / 0.08)' }}>
           <div
             className="sketch-border-soft"
@@ -651,299 +538,110 @@ export const App: React.FC = () => {
               padding: '0.5rem 0.65rem',
               background: 'rgb(var(--paper))',
               display: 'flex',
-              flexDirection: 'column',
-              gap: '0.45rem',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '0.55rem',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
-              {track === 'foundations' ? (
-                <BookOpen size={15} style={{ color: 'rgb(var(--done-stroke))' }} />
-              ) : track === 'dsa' ? (
-                <Code2 size={15} style={{ color: 'rgb(var(--accent))' }} />
-              ) : (
-                <Cpu size={15} style={{ color: 'rgb(var(--accent2))' }} />
-              )}
+              <Code2 size={15} style={{ color: 'rgb(var(--accent))' }} />
               <div>
                 <div style={{ fontSize: '9.5px', color: 'rgb(var(--mute))', textTransform: 'uppercase' }}>
                   Track
                 </div>
-                <div style={{ fontSize: '12.5px', fontWeight: 700 }}>
-                  {track === 'foundations'
-                    ? 'Foundations Visual'
-                    : track === 'dsa'
-                      ? 'DSA Visual'
-                      : 'LLD & HLD Visual'}
-                </div>
+                <div style={{ fontSize: '12.5px', fontWeight: 700 }}>DSA Visual</div>
               </div>
             </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '4px' }}>
-              <button
-                type="button"
-                onClick={() => selectItem('foundations', selectedFoundationsId)}
-                className="ui-chip"
-                style={{
-                  justifyContent: 'center',
-                  padding: '3px 6px',
-                  fontSize: '10px',
-                  borderColor: track === 'foundations' ? 'rgb(var(--done-stroke))' : 'rgb(var(--ink) / 0.1)',
-                  background: track === 'foundations' ? 'rgb(var(--done-stroke) / 0.12)' : 'transparent',
-                  color: track === 'foundations' ? 'rgb(var(--done-stroke))' : 'rgb(var(--mute))',
-                  fontWeight: track === 'foundations' ? 700 : 500,
-                }}
-              >
-                Found.
-              </button>
-              <button
-                type="button"
-                onClick={() => selectItem('dsa', selectedDsaId)}
-                className="ui-chip"
-                style={{
-                  justifyContent: 'center',
-                  padding: '3px 6px',
-                  fontSize: '10px',
-                  borderColor: track === 'dsa' ? 'rgb(var(--accent))' : 'rgb(var(--ink) / 0.1)',
-                  background: track === 'dsa' ? 'rgb(var(--accent) / 0.12)' : 'transparent',
-                  color: track === 'dsa' ? 'rgb(var(--accent))' : 'rgb(var(--mute))',
-                  fontWeight: track === 'dsa' ? 700 : 500,
-                }}
-              >
-                DSA
-              </button>
-              <button
-                type="button"
-                onClick={() => selectItem('system-design', selectedSdId)}
-                className="ui-chip"
-                style={{
-                  justifyContent: 'center',
-                  padding: '3px 6px',
-                  fontSize: '10px',
-                  borderColor: track === 'system-design' ? 'rgb(var(--accent2))' : 'rgb(var(--ink) / 0.1)',
-                  background: track === 'system-design' ? 'rgb(var(--accent2) / 0.12)' : 'transparent',
-                  color: track === 'system-design' ? 'rgb(var(--accent2))' : 'rgb(var(--mute))',
-                  fontWeight: track === 'system-design' ? 700 : 500,
-                }}
-              >
-                LLD
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => navigateToPath('/aptitude')}
+              className="ui-chip"
+              style={{
+                padding: '3px 7px',
+                fontSize: '10px',
+                borderColor: 'rgb(var(--ink) / 0.12)',
+                color: 'rgb(var(--sketch))',
+                fontWeight: 600,
+              }}
+              title="Switch to Aptitude Studio"
+            >
+              Aptitude
+            </button>
           </div>
         </div>
 
         {/* Collapsible Section Tree */}
         <div style={{ flex: 1, overflowY: 'auto', padding: '0.65rem 0.6rem' }}>
-          {track === 'foundations'
-            ? FOUNDATIONS_TOPICS.map((topic) => {
-                const items = FOUNDATIONS_PROBLEMS.filter((p) => p.patternId === topic.id);
-                const isCollapsed = Boolean(collapsedGroups[topic.id]);
-                return (
-                  <div key={topic.id} style={{ marginBottom: '0.85rem' }}>
-                    <button
-                      type="button"
-                      onClick={() => toggleSidebarGroup(topic.id)}
-                      style={{
-                        width: '100%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.35rem',
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: '10px',
-                        fontWeight: 700,
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.08em',
-                        color: 'rgb(var(--mute))',
-                        padding: '0.25rem 0.35rem',
-                        marginBottom: '0.2rem',
-                      }}
-                    >
-                      <ChevronDown
-                        size={11}
-                        style={{
-                          transform: isCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)',
-                          transition: 'transform 160ms ease',
-                        }}
-                      />
-                      <span>{topic.title}</span>
-                    </button>
-                    {!isCollapsed && (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                        {items.map((item) => {
-                          const active = item.id === currentFoundations.id;
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              onClick={() => selectItem('foundations', item.id)}
-                              style={{
-                                width: '100%',
-                                textAlign: 'left',
-                                padding: '0.42rem 0.65rem',
-                                borderRadius: '6px',
-                                fontSize: '12.5px',
-                                fontWeight: active ? 600 : 400,
-                                background: active ? 'rgb(var(--ink) / 0.08)' : 'transparent',
-                                color: active ? 'rgb(var(--ink))' : 'rgb(var(--mute))',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                                gap: '0.4rem',
-                              }}
-                            >
-                              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                {item.title}
-                              </span>
-                              {solvedIds.has(item.id) && (
-                                <CheckCircle2 size={12} style={{ color: 'rgb(var(--done-stroke))', flexShrink: 0 }} />
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
+          {DSA_PATTERNS.map((pat) => {
+            const items = DSA_PROBLEMS.filter((p) => p.patternId === pat.id);
+            const isCollapsed = Boolean(collapsedGroups[pat.id]);
+            return (
+              <div key={pat.id} style={{ marginBottom: '0.85rem' }}>
+                <button
+                  type="button"
+                  onClick={() => toggleSidebarGroup(pat.id)}
+                  style={{
+                    width: '100%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.35rem',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '10px',
+                    fontWeight: 700,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.08em',
+                    color: 'rgb(var(--mute))',
+                    padding: '0.25rem 0.35rem',
+                    marginBottom: '0.2rem',
+                  }}
+                >
+                  <ChevronDown
+                    size={11}
+                    style={{
+                      transform: isCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)',
+                      transition: 'transform 160ms ease',
+                    }}
+                  />
+                  <span>{pat.title}</span>
+                </button>
+                {!isCollapsed && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                    {items.map((item) => {
+                      const active = item.id === currentDsa.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => selectItem('dsa', item.id)}
+                          style={{
+                            width: '100%',
+                            textAlign: 'left',
+                            padding: '0.42rem 0.65rem',
+                            borderRadius: '6px',
+                            fontSize: '12.5px',
+                            fontWeight: active ? 600 : 400,
+                            background: active ? 'rgb(var(--ink) / 0.08)' : 'transparent',
+                            color: active ? 'rgb(var(--ink))' : 'rgb(var(--mute))',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '0.4rem',
+                          }}
+                        >
+                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {item.title}
+                          </span>
+                          {solvedIds.has(item.id) && (
+                            <CheckCircle2 size={12} style={{ color: 'rgb(var(--done-stroke))', flexShrink: 0 }} />
+                          )}
+                        </button>
+                      );
+                    })}
                   </div>
-                );
-              })
-            : track === 'dsa'
-            ? DSA_PATTERNS.map((pat) => {
-                const items = DSA_PROBLEMS.filter((p) => p.patternId === pat.id);
-                const isCollapsed = Boolean(collapsedGroups[pat.id]);
-                return (
-                  <div key={pat.id} style={{ marginBottom: '0.85rem' }}>
-                    <button
-                      type="button"
-                      onClick={() => toggleSidebarGroup(pat.id)}
-                      style={{
-                        width: '100%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.35rem',
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: '10px',
-                        fontWeight: 700,
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.08em',
-                        color: 'rgb(var(--mute))',
-                        padding: '0.25rem 0.35rem',
-                        marginBottom: '0.2rem',
-                      }}
-                    >
-                      <ChevronDown
-                        size={11}
-                        style={{
-                          transform: isCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)',
-                          transition: 'transform 160ms ease',
-                        }}
-                      />
-                      <span>{pat.title}</span>
-                    </button>
-                    {!isCollapsed && (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                        {items.map((item) => {
-                          const active = item.id === currentDsa.id;
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              onClick={() => selectItem('dsa', item.id)}
-                              style={{
-                                width: '100%',
-                                textAlign: 'left',
-                                padding: '0.42rem 0.65rem',
-                                borderRadius: '6px',
-                                fontSize: '12.5px',
-                                fontWeight: active ? 600 : 400,
-                                background: active ? 'rgb(var(--ink) / 0.08)' : 'transparent',
-                                color: active ? 'rgb(var(--ink))' : 'rgb(var(--mute))',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                                gap: '0.4rem',
-                              }}
-                            >
-                              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                {item.title}
-                              </span>
-                              {solvedIds.has(item.id) && (
-                                <CheckCircle2 size={12} style={{ color: 'rgb(var(--done-stroke))', flexShrink: 0 }} />
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                );
-              })
-            : SYSTEM_DESIGN_MODULES.map((mod) => {
-                const items = SYSTEM_DESIGN_LESSONS.filter((l) => (l.moduleId ?? l.patternId) === mod.id);
-                const isCollapsed = Boolean(collapsedGroups[mod.id]);
-                return (
-                  <div key={mod.id} style={{ marginBottom: '0.85rem' }}>
-                    <button
-                      type="button"
-                      onClick={() => toggleSidebarGroup(mod.id)}
-                      style={{
-                        width: '100%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.35rem',
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: '10px',
-                        fontWeight: 700,
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.08em',
-                        color: 'rgb(var(--mute))',
-                        padding: '0.25rem 0.35rem',
-                        marginBottom: '0.2rem',
-                      }}
-                    >
-                      <ChevronDown
-                        size={11}
-                        style={{
-                          transform: isCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)',
-                          transition: 'transform 160ms ease',
-                        }}
-                      />
-                      <span>{mod.title}</span>
-                    </button>
-                    {!isCollapsed && (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                        {items.map((item) => {
-                          const active = item.id === currentSd.id;
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              onClick={() => selectItem('system-design', item.id)}
-                              style={{
-                                width: '100%',
-                                textAlign: 'left',
-                                padding: '0.42rem 0.65rem',
-                                borderRadius: '6px',
-                                fontSize: '12.5px',
-                                fontWeight: active ? 600 : 400,
-                                background: active ? 'rgb(var(--ink) / 0.08)' : 'transparent',
-                                color: active ? 'rgb(var(--ink))' : 'rgb(var(--mute))',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                                gap: '0.4rem',
-                              }}
-                            >
-                              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                {item.title}
-                              </span>
-                              {solvedIds.has(item.id) && (
-                                <CheckCircle2 size={12} style={{ color: 'rgb(var(--done-stroke))', flexShrink: 0 }} />
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+                )}
+              </div>
+            );
+          })}
         </div>
       </aside>
 
@@ -985,48 +683,12 @@ export const App: React.FC = () => {
             >
               <Home size={13} />
             </button>
-            <span style={{ color: 'rgb(var(--mute))' }}>
-              {track === 'foundations' ? '/foundations' : track === 'dsa' ? '/dsa' : '/system-design'}
-            </span>
+            <span style={{ color: 'rgb(var(--mute))' }}>/dsa</span>
             <span style={{ color: 'rgb(var(--mute) / 0.5)' }}>›</span>
             <span style={{ fontWeight: 600, color: 'rgb(var(--ink))' }}>{currentGroupTitle}</span>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
-            {track !== 'foundations' && (
-              <button
-                type="button"
-                onClick={() => navigateToPath('/foundations')}
-                className="nav-link"
-                style={{ padding: '0.25rem 0.6rem', fontSize: '12px' }}
-              >
-                <BookOpen size={13} style={{ color: 'rgb(var(--done-stroke))' }} />
-                <span>Foundations</span>
-              </button>
-            )}
-            {track !== 'dsa' && (
-              <button
-                type="button"
-                onClick={() => navigateToPath('/dsa')}
-                className="nav-link"
-                style={{ padding: '0.25rem 0.6rem', fontSize: '12px' }}
-              >
-                <Code2 size={13} style={{ color: 'rgb(var(--accent))' }} />
-                <span>DSA Stages</span>
-              </button>
-            )}
-            {track !== 'system-design' && (
-              <button
-                type="button"
-                onClick={() => navigateToPath('/system-design')}
-                className="nav-link"
-                style={{ padding: '0.25rem 0.6rem', fontSize: '12px' }}
-              >
-                <Cpu size={13} style={{ color: 'rgb(var(--accent2))' }} />
-                <span>System Design</span>
-              </button>
-            )}
-
             <button
               type="button"
               onClick={() => navigateToPath('/aptitude')}
@@ -1048,28 +710,26 @@ export const App: React.FC = () => {
               <span>Progress</span>
             </button>
 
-            {track === 'dsa' && (
-              <button
-                type="button"
-                onClick={() => {
-                  setMockInterviewActive((m) => !m);
-                  setPlaying(false);
-                }}
-                className="nav-link"
-                style={{
-                  padding: '0.25rem 0.6rem',
-                  fontSize: '12px',
-                  color: mockInterviewActive ? 'rgb(var(--accent))' : undefined,
-                  fontWeight: mockInterviewActive ? 700 : undefined,
-                  background: mockInterviewActive ? 'rgb(var(--accent) / 0.12)' : undefined,
-                  borderColor: mockInterviewActive ? 'rgb(var(--accent) / 0.45)' : undefined,
-                }}
-                title="Mock Interview Mode: Timer + Hidden Narration + State & Pointer Shift Predictions"
-              >
-                <Sparkles size={13} style={{ color: 'rgb(var(--accent))' }} />
-                <span>{mockInterviewActive ? 'Exit Interview' : 'Mock Interview'}</span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => {
+                setMockInterviewActive((m) => !m);
+                setPlaying(false);
+              }}
+              className="nav-link"
+              style={{
+                padding: '0.25rem 0.6rem',
+                fontSize: '12px',
+                color: mockInterviewActive ? 'rgb(var(--accent))' : undefined,
+                fontWeight: mockInterviewActive ? 700 : undefined,
+                background: mockInterviewActive ? 'rgb(var(--accent) / 0.12)' : undefined,
+                borderColor: mockInterviewActive ? 'rgb(var(--accent) / 0.45)' : undefined,
+              }}
+              title="Mock Interview Mode: Timer + Hidden Narration + State & Pointer Shift Predictions"
+            >
+              <Sparkles size={13} style={{ color: 'rgb(var(--accent))' }} />
+              <span>{mockInterviewActive ? 'Exit Interview' : 'Mock Interview'}</span>
+            </button>
 
             <div style={{ width: '1px', height: '16px', background: 'rgb(var(--ink) / 0.1)', margin: '0 2px' }} />
 
@@ -1287,27 +947,25 @@ export const App: React.FC = () => {
                   })}
                 </div>
 
-                {track === 'dsa' && (
-                  <button
-                    type="button"
-                    onClick={() => setCustomInputOpen(true)}
-                    className="ui-chip"
-                    style={{
-                      padding: '0.22rem 0.55rem',
-                      fontSize: '11px',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.35rem',
-                      color: customApproach ? 'rgb(var(--accent))' : undefined,
-                      borderColor: customApproach ? 'rgb(var(--accent) / 0.5)' : undefined,
-                      background: customApproach ? 'rgb(var(--accent) / 0.1)' : undefined,
-                    }}
-                    title="Type custom array or string and step through the algorithm"
-                  >
-                    <FlaskConical size={12} style={{ color: 'rgb(var(--accent))' }} />
-                    <span>{customApproach ? 'Custom Test Case Active' : 'Custom Input'}</span>
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => setCustomInputOpen(true)}
+                  className="ui-chip"
+                  style={{
+                    padding: '0.22rem 0.55rem',
+                    fontSize: '11px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.35rem',
+                    color: customApproach ? 'rgb(var(--accent))' : undefined,
+                    borderColor: customApproach ? 'rgb(var(--accent) / 0.5)' : undefined,
+                    background: customApproach ? 'rgb(var(--accent) / 0.1)' : undefined,
+                  }}
+                  title="Type custom array or string and step through the algorithm"
+                >
+                  <FlaskConical size={12} style={{ color: 'rgb(var(--accent))' }} />
+                  <span>{customApproach ? 'Custom Test Case Active' : 'Custom Input'}</span>
+                </button>
               </div>
             </div>
 
@@ -1362,76 +1020,10 @@ export const App: React.FC = () => {
                   </>
                 )}
               </button>
-
-              {track === 'system-design' && (
-                <div
-                  className="sketch-border-soft"
-                  style={{
-                    display: 'inline-flex',
-                    padding: '3px',
-                    background: 'rgb(var(--surface))',
-                    borderRadius: '8px',
-                  }}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setSdMode('watch')}
-                    style={{
-                      padding: '0.32rem 0.75rem',
-                      borderRadius: '6px',
-                      fontSize: '12px',
-                      fontWeight: 700,
-                      background: sdMode === 'watch' ? 'rgb(var(--ink))' : 'transparent',
-                      color: sdMode === 'watch' ? 'rgb(var(--paper))' : 'rgb(var(--mute))',
-                    }}
-                  >
-                    Watch
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSdMode('read')}
-                    style={{
-                      padding: '0.32rem 0.75rem',
-                      borderRadius: '6px',
-                      fontSize: '12px',
-                      fontWeight: 700,
-                      background: sdMode === 'read' ? 'rgb(var(--ink))' : 'transparent',
-                      color: sdMode === 'read' ? 'rgb(var(--paper))' : 'rgb(var(--mute))',
-                    }}
-                  >
-                    Read
-                  </button>
-                </div>
-              )}
             </div>
           </div>
 
-          {/* Read Mode (Markdown Architecture Theory) vs Watch Mode (Interactive Stage) */}
-          {track === 'system-design' && sdMode === 'read' ? (
-            <div
-              className="sketch-border"
-              style={{
-                background: 'rgb(var(--surface))',
-                padding: '1.75rem',
-                maxWidth: '880px',
-                lineHeight: 1.75,
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '11px',
-                  color: 'rgb(var(--accent))',
-                  fontWeight: 700,
-                  marginBottom: '0.75rem',
-                }}
-              >
-                SYSTEM DESIGN ARCHITECTURE NOTES · {currentSd.title.toUpperCase()}
-              </div>
-              <MarkdownRenderer markdown={currentSd.theory ?? currentSd.theoryMarkdown ?? ''} />
-            </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
               {mockInterviewActive && (
                 <React.Suspense fallback={null}>
                   <MockInterviewOverlay
@@ -1460,16 +1052,13 @@ export const App: React.FC = () => {
                     padding: '0.5rem 0.25rem',
                   }}
                 >
-                  {isVisualCodeTrack && dsaStep && (
+                  {dsaStep && (
                     <DsaVisualizer
-                      renderMode={currentCodeProblem.render ?? 'cells'}
+                      renderMode={currentDsa.render ?? 'cells'}
                       step={dsaStep}
-                      defaultInput={currentCodeProblem.input}
+                      defaultInput={currentDsa.input}
                       highlightedVar={highlightedVar}
                     />
-                  )}
-                  {track === 'system-design' && sdStep && (
-                    <SystemDesignVisualizer step={sdStep} highlightedVar={highlightedVar} />
                   )}
                 </div>
 
@@ -1703,7 +1292,7 @@ export const App: React.FC = () => {
                   disabled={currentItemIndex <= 0}
                   onClick={() => {
                     if (currentItemIndex > 0) {
-                      selectItem(track, flatTrackList[currentItemIndex - 1].id);
+                      selectItem('dsa', flatTrackList[currentItemIndex - 1].id);
                     }
                   }}
                   className="ui-chip"
@@ -1721,7 +1310,7 @@ export const App: React.FC = () => {
                   disabled={currentItemIndex >= flatTrackList.length - 1}
                   onClick={() => {
                     if (currentItemIndex < flatTrackList.length - 1) {
-                      selectItem(track, flatTrackList[currentItemIndex + 1].id);
+                      selectItem('dsa', flatTrackList[currentItemIndex + 1].id);
                     }
                   }}
                   className="ui-chip"
@@ -1737,7 +1326,6 @@ export const App: React.FC = () => {
                 </button>
               </div>
             </div>
-          )}
         </div>
       </div>
 

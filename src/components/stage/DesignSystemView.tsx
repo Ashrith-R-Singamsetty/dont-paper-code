@@ -1,10 +1,8 @@
 import React from 'react';
 import {
   ArrowLeft,
-  BookOpen,
   CheckCircle2,
   Code2,
-  Cpu,
   Flame,
   Layers,
   Moon,
@@ -29,7 +27,7 @@ const COLOR_TOKENS = [
   { name: '--sketch', label: 'Sketch (Secondary Ink)', cssVar: 'rgb(var(--sketch))', role: 'Diagram connectors, body copy, fields' },
   { name: '--mute', label: 'Mute (Metadata & Captions)', cssVar: 'rgb(var(--mute))', role: 'Breadcrumbs, line numbers, inactive labels' },
   { name: '--accent', label: 'Accent (Chai Amber / Orange)', cssVar: 'rgb(var(--accent))', role: 'Active pointer L, active UML box border, highlights' },
-  { name: '--accent2', label: 'Accent 2 (Blueprint Blue)', cssVar: 'rgb(var(--accent2))', role: 'Secondary pointer R, System Design badges' },
+  { name: '--accent2', label: 'Accent 2 (Blueprint Blue)', cssVar: 'rgb(var(--accent2))', role: 'Secondary pointer R, lookup read highlights' },
 ];
 
 const STATE_TOKENS = [
@@ -92,27 +90,11 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <button
               type="button"
-              onClick={() => onNavigate('/foundations')}
-              className="ui-chip"
-              style={{ padding: '0.32rem 0.7rem' }}
-            >
-              <BookOpen size={13} style={{ color: 'rgb(var(--done-stroke))' }} /> /foundations
-            </button>
-            <button
-              type="button"
               onClick={() => onNavigate('/dsa')}
               className="ui-chip"
               style={{ padding: '0.32rem 0.7rem' }}
             >
               <Code2 size={13} style={{ color: 'rgb(var(--accent))' }} /> /dsa
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('/system-design')}
-              className="ui-chip"
-              style={{ padding: '0.32rem 0.7rem' }}
-            >
-              <Cpu size={13} style={{ color: 'rgb(var(--accent2))' }} /> /system-design
             </button>
             <button
               type="button"
@@ -183,8 +165,7 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({
           </h1>
           <p style={{ fontSize: '0.96rem', color: 'rgb(var(--mute))', maxWidth: '760px', marginTop: '0.35rem', lineHeight: 1.6 }}>
             Single source of truth for the color tokens, typography scale, sketch borders, algorithm cell states,
-            UML diagram primitives, and interactive stage controls powering <code>/dsa</code> and{' '}
-            <code>/system-design</code>.
+            and interactive stage controls powering <code>/dsa</code> and <code>/aptitude</code>.
           </p>
         </section>
 
@@ -254,7 +235,7 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({
                 2 · Algorithmic Cell &amp; UML Node States
               </h2>
             </div>
-            <span className="ui-chip">DSA + System Design Shared States</span>
+            <span className="ui-chip">DSA + Aptitude Shared States</span>
           </div>
 
           <div
@@ -364,7 +345,7 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({
                 <button type="button" className="cc-btn-solid" onClick={() => onNavigate('/dsa')}>
                   <Play size={14} /> Primary Action (.cc-btn-solid)
                 </button>
-                <button type="button" className="cc-btn-outline" onClick={() => onNavigate('/system-design')}>
+                <button type="button" className="cc-btn-outline" onClick={() => onNavigate('/aptitude')}>
                   Secondary (.cc-btn-outline)
                 </button>
               </div>

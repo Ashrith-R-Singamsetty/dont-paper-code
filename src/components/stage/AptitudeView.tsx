@@ -14,9 +14,7 @@ interface AptitudeViewProps {
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
   onNavigateHome: () => void;
-  onNavigateFoundations: () => void;
   onNavigateDSA: () => void;
-  onNavigateSystemDesign: () => void;
   onNavigateDesignSystem: () => void;
 }
 
@@ -47,9 +45,7 @@ export const AptitudeView: React.FC<AptitudeViewProps> = ({
   theme,
   onToggleTheme,
   onNavigateHome,
-  onNavigateFoundations,
   onNavigateDSA,
-  onNavigateSystemDesign,
   onNavigateDesignSystem,
 }) => {
   // Hero live demo state (matches module 17077 AptitudeDemo from dsa.chaicode.com/aptitude)
@@ -284,18 +280,6 @@ export const AptitudeView: React.FC<AptitudeViewProps> = ({
               }}
             >
               <button
-                onClick={onNavigateFoundations}
-                style={{
-                  padding: '0.38rem 0.75rem',
-                  borderRadius: '6px',
-                  fontSize: '13px',
-                  fontWeight: 600,
-                  color: 'rgb(var(--sketch))',
-                }}
-              >
-                Foundations
-              </button>
-              <button
                 onClick={onNavigateDSA}
                 style={{
                   padding: '0.38rem 0.75rem',
@@ -306,18 +290,6 @@ export const AptitudeView: React.FC<AptitudeViewProps> = ({
                 }}
               >
                 DSA Visual
-              </button>
-              <button
-                onClick={onNavigateSystemDesign}
-                style={{
-                  padding: '0.38rem 0.75rem',
-                  borderRadius: '6px',
-                  fontSize: '13px',
-                  fontWeight: 600,
-                  color: 'rgb(var(--sketch))',
-                }}
-              >
-                System Design
               </button>
               <button
                 onClick={() => setViewMode('landing')}

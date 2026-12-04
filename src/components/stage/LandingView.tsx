@@ -2,15 +2,12 @@ import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
   BarChart3,
-  BookOpen,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   Code2,
-  Cpu,
   Flame,
   FlaskConical,
-  Layers,
   Moon,
   Play,
   Search,
@@ -20,9 +17,7 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
-import { FOUNDATIONS_PROBLEMS, FOUNDATIONS_TOPICS } from '../../data/foundationsProblems';
 import { DSA_PATTERNS, DSA_PROBLEMS } from '../../data/dsaProblems';
-import { SYSTEM_DESIGN_LESSONS, SYSTEM_DESIGN_MODULES } from '../../data/systemDesignLessons';
 import { CURATED_PLAYLISTS, getPlaylistMatches } from '../../data/playlists';
 import { TrackKind } from '../../types/curriculum';
 
@@ -49,8 +44,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
   solvedIds,
 }) => {
   const [heroStepIdx, setHeroStepIdx] = useState(0);
-  const [activeTab, setActiveTab] = useState<TrackKind>('foundations');
-  const [expandedGroupId, setExpandedGroupId] = useState<string | null>('pf-loops');
+  const [expandedGroupId, setExpandedGroupId] = useState<string | null>('two-pointers');
   const [quickFilter, setQuickFilter] = useState('');
   const [selectedPlaylist, setSelectedPlaylist] = useState<string | null>(null);
 
@@ -146,7 +140,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   letterSpacing: '0.02em',
                 }}
               >
-                Visual DSA · Architecture Studio
+                Visual DSA · Aptitude Studio
               </div>
             </div>
           </button>
@@ -156,27 +150,11 @@ export const LandingView: React.FC<LandingViewProps> = ({
             <nav style={{ display: 'flex', alignItems: 'center', gap: '0.2rem' }}>
               <button
                 type="button"
-                onClick={() => onNavigate('/foundations')}
-                className="nav-link"
-              >
-                <BookOpen size={14} style={{ color: 'rgb(var(--done-stroke))' }} />
-                <span>Foundations</span>
-              </button>
-              <button
-                type="button"
                 onClick={() => onNavigate('/dsa')}
                 className="nav-link"
               >
                 <Code2 size={14} style={{ color: 'rgb(var(--accent))' }} />
                 <span>DSA Patterns</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('/system-design')}
-                className="nav-link"
-              >
-                <Cpu size={14} style={{ color: 'rgb(var(--accent2))' }} />
-                <span>System Design</span>
               </button>
               <button
                 type="button"
@@ -296,7 +274,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 </span>
                 <span style={{ width: '3px', height: '3px', borderRadius: '50%', background: 'currentColor', opacity: 0.6 }} />
                 <span style={{ color: 'rgb(var(--sketch))', fontWeight: 500 }}>
-                  {FOUNDATIONS_PROBLEMS.length} Foundations · {DSA_PROBLEMS.length} DSA Stages · {SYSTEM_DESIGN_LESSONS.length} System Blueprints
+                  {DSA_PROBLEMS.length} DSA Stages · Timed Aptitude Studio
                 </span>
               </div>
             </div>
@@ -316,33 +294,25 @@ export const LandingView: React.FC<LandingViewProps> = ({
             </h1>
 
             <p style={{ fontSize: '1rem', color: 'rgb(var(--sketch))', lineHeight: 1.62, maxWidth: '560px' }}>
-              Step through every loop dry run, string/list mutation, recursive call frame, pointer shift, UML class
-              connector, and distributed Redis Lua lock before writing syntax. Built with a unified interactive stage
-              for <strong>Programming Foundations</strong>, <strong>DSA Patterns</strong>, and{' '}
-              <strong>System Design (LLD + HLD)</strong>.
+              Step through every pointer shift, sliding window, and recursive call frame before writing syntax — and
+              sharpen exam speed with timed mocks. Built with a unified interactive stage for{' '}
+              <strong>DSA Patterns</strong> and <strong>Aptitude</strong>.
             </p>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.25rem' }}>
               <button
                 type="button"
-                onClick={() => onLaunchWorkspace('foundations', FOUNDATIONS_PROBLEMS[0].id)}
-                className="cc-btn-solid"
-              >
-                <BookOpen size={14} /> Start Foundations
-              </button>
-              <button
-                type="button"
                 onClick={() => onLaunchWorkspace('dsa', DSA_PROBLEMS[0].id)}
-                className="cc-btn-outline"
+                className="cc-btn-solid"
               >
                 <Play size={14} /> Launch DSA Stage
               </button>
               <button
                 type="button"
-                onClick={() => onLaunchWorkspace('system-design', SYSTEM_DESIGN_LESSONS[0].id)}
+                onClick={() => onNavigate('/aptitude')}
                 className="cc-btn-outline"
               >
-                <Layers size={14} /> Explore System Design
+                <Sparkles size={14} /> Practice Aptitude
               </button>
             </div>
 
@@ -542,134 +512,36 @@ export const LandingView: React.FC<LandingViewProps> = ({
               gap: '0.85rem',
             }}
           >
-            {/* Segmented Track Switcher */}
+            {/* DSA Curriculum Header Badge */}
             <div
               style={{
                 display: 'inline-flex',
-                flexWrap: 'wrap',
                 alignItems: 'center',
-                padding: '3px',
-                background: 'rgb(var(--surface-alt))',
-                border: '1px solid rgb(var(--ink) / 0.1)',
+                gap: '0.55rem',
+                padding: '0.45rem 0.95rem',
+                fontSize: '13.5px',
+                fontWeight: 700,
                 borderRadius: '9px',
+                background: 'rgb(var(--surface))',
+                color: 'rgb(var(--ink))',
+                border: '1px solid rgb(var(--ink) / 0.12)',
               }}
             >
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab('foundations');
-                  setExpandedGroupId('pf-loops');
-                }}
+              <Code2 size={15} style={{ color: 'rgb(var(--accent))' }} />
+              <span>DSA Patterns</span>
+              <span
                 style={{
-                  padding: '0.45rem 0.95rem',
-                  fontSize: '13px',
-                  fontWeight: activeTab === 'foundations' ? 700 : 500,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                  borderRadius: '7px',
-                  background: activeTab === 'foundations' ? 'rgb(var(--surface))' : 'transparent',
-                  color: activeTab === 'foundations' ? 'rgb(var(--ink))' : 'rgb(var(--mute))',
-                  border: activeTab === 'foundations' ? '1px solid rgb(var(--ink) / 0.12)' : '1px solid transparent',
-                  boxShadow: activeTab === 'foundations' ? '0 1px 3px rgba(0,0,0,0.06)' : 'none',
-                  transition: 'all 150ms ease',
-                  cursor: 'pointer',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '11px',
+                  padding: '1px 6px',
+                  borderRadius: '4px',
+                  background: 'rgb(var(--accent) / 0.12)',
+                  color: 'rgb(var(--accent))',
+                  fontWeight: 600,
                 }}
               >
-                <BookOpen size={14} style={{ color: activeTab === 'foundations' ? 'rgb(var(--done-stroke))' : 'inherit' }} />
-                <span>Foundations</span>
-                <span
-                  style={{
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '11px',
-                    padding: '1px 6px',
-                    borderRadius: '4px',
-                    background: activeTab === 'foundations' ? 'rgb(var(--done-stroke) / 0.14)' : 'rgb(var(--ink) / 0.05)',
-                    color: activeTab === 'foundations' ? 'rgb(var(--done-stroke))' : 'rgb(var(--mute))',
-                    fontWeight: 600,
-                  }}
-                >
-                  {FOUNDATIONS_TOPICS.length} topics · {FOUNDATIONS_PROBLEMS.length} stages
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab('dsa');
-                  setExpandedGroupId('two-pointers');
-                }}
-                style={{
-                  padding: '0.45rem 0.95rem',
-                  fontSize: '13px',
-                  fontWeight: activeTab === 'dsa' ? 700 : 500,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                  borderRadius: '7px',
-                  background: activeTab === 'dsa' ? 'rgb(var(--surface))' : 'transparent',
-                  color: activeTab === 'dsa' ? 'rgb(var(--ink))' : 'rgb(var(--mute))',
-                  border: activeTab === 'dsa' ? '1px solid rgb(var(--ink) / 0.12)' : '1px solid transparent',
-                  boxShadow: activeTab === 'dsa' ? '0 1px 3px rgba(0,0,0,0.06)' : 'none',
-                  transition: 'all 150ms ease',
-                  cursor: 'pointer',
-                }}
-              >
-                <Code2 size={14} style={{ color: activeTab === 'dsa' ? 'rgb(var(--accent))' : 'inherit' }} />
-                <span>DSA Patterns</span>
-                <span
-                  style={{
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '11px',
-                    padding: '1px 6px',
-                    borderRadius: '4px',
-                    background: activeTab === 'dsa' ? 'rgb(var(--accent) / 0.12)' : 'rgb(var(--ink) / 0.05)',
-                    color: activeTab === 'dsa' ? 'rgb(var(--accent))' : 'rgb(var(--mute))',
-                    fontWeight: 600,
-                  }}
-                >
-                  {DSA_PATTERNS.length} patterns · {DSA_PROBLEMS.length} stages
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab('system-design');
-                  setExpandedGroupId('lld-intro');
-                }}
-                style={{
-                  padding: '0.45rem 0.95rem',
-                  fontSize: '13px',
-                  fontWeight: activeTab === 'system-design' ? 700 : 500,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                  borderRadius: '7px',
-                  background: activeTab === 'system-design' ? 'rgb(var(--surface))' : 'transparent',
-                  color: activeTab === 'system-design' ? 'rgb(var(--ink))' : 'rgb(var(--mute))',
-                  border: activeTab === 'system-design' ? '1px solid rgb(var(--ink) / 0.12)' : '1px solid transparent',
-                  boxShadow: activeTab === 'system-design' ? '0 1px 3px rgba(0,0,0,0.06)' : 'none',
-                  transition: 'all 150ms ease',
-                  cursor: 'pointer',
-                }}
-              >
-                <Cpu size={14} style={{ color: activeTab === 'system-design' ? 'rgb(var(--accent2))' : 'inherit' }} />
-                <span>System Design</span>
-                <span
-                  style={{
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '11px',
-                    padding: '1px 6px',
-                    borderRadius: '4px',
-                    background: activeTab === 'system-design' ? 'rgb(var(--accent2) / 0.12)' : 'rgb(var(--ink) / 0.05)',
-                    color: activeTab === 'system-design' ? 'rgb(var(--accent2))' : 'rgb(var(--mute))',
-                    fontWeight: 600,
-                  }}
-                >
-                  {SYSTEM_DESIGN_MODULES.length} modules · {SYSTEM_DESIGN_LESSONS.length} lessons
-                </span>
-              </button>
+                {DSA_PATTERNS.length} patterns · {DSA_PROBLEMS.length} stages
+              </span>
             </div>
 
             {/* Quick Filter */}
@@ -691,13 +563,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 type="text"
                 value={quickFilter}
                 onChange={(e) => setQuickFilter(e.target.value)}
-                placeholder={
-                  activeTab === 'foundations'
-                    ? 'Filter foundations topics or problems...'
-                    : activeTab === 'dsa'
-                      ? 'Filter patterns or problems...'
-                      : 'Filter modules or lessons...'
-                }
+                placeholder="Filter patterns or problems..."
                 style={{
                   border: 'none',
                   outline: 'none',
@@ -720,19 +586,18 @@ export const LandingView: React.FC<LandingViewProps> = ({
             </div>
 
             {/* Curated Study Tracks / Playlists Pill Selector */}
-            {activeTab === 'dsa' && (
-              <div
-                style={{
-                  width: '100%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.45rem',
-                  flexWrap: 'wrap',
-                  marginTop: '0.75rem',
-                  paddingTop: '0.75rem',
-                  borderTop: '1px solid rgb(var(--ink) / 0.08)',
-                }}
-              >
+            <div
+              style={{
+                width: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.45rem',
+                flexWrap: 'wrap',
+                marginTop: '0.75rem',
+                paddingTop: '0.75rem',
+                borderTop: '1px solid rgb(var(--ink) / 0.08)',
+              }}
+            >
                 <span
                   style={{
                     fontFamily: 'var(--font-mono)',
@@ -798,12 +663,11 @@ export const LandingView: React.FC<LandingViewProps> = ({
                     </button>
                   );
                 })}
-              </div>
-            )}
+            </div>
           </div>
 
           {/* Active Playlist Announcement Card */}
-          {activeTab === 'dsa' && selectedPlaylist && (
+          {selectedPlaylist && (
             <div
               className="sketch-border-soft"
               style={{
@@ -856,204 +720,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               alignItems: 'start',
             }}
           >
-            {activeTab === 'foundations'
-              ? FOUNDATIONS_TOPICS.map((topic) => {
-                  const allProblems = FOUNDATIONS_PROBLEMS.filter((p) => p.patternId === topic.id);
-                  const filteredProblems = q
-                    ? allProblems.filter(
-                        (p) =>
-                          p.title.toLowerCase().includes(q) ||
-                          (p.subtitle ?? '').toLowerCase().includes(q) ||
-                          topic.title.toLowerCase().includes(q)
-                      )
-                    : allProblems;
-
-                  if (q && filteredProblems.length === 0) return null;
-
-                  const isExpanded = Boolean(q) || expandedGroupId === topic.id;
-                  const solvedCount = allProblems.filter((p) => solvedIds.has(p.id)).length;
-                  const percent = allProblems.length > 0 ? Math.round((solvedCount / allProblems.length) * 100) : 0;
-                  const previewItems = isExpanded ? filteredProblems : filteredProblems.slice(0, 3);
-
-                  return (
-                    <div
-                      key={topic.id}
-                      className="sketch-border-soft curriculum-card"
-                      style={{
-                        background: 'rgb(var(--surface))',
-                        padding: '1rem 1.15rem',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '0.65rem',
-                        borderColor: isExpanded ? 'rgb(var(--done-stroke) / 0.55)' : 'rgb(var(--ink) / 0.12)',
-                      }}
-                    >
-                      {/* Card Header */}
-                      <div>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.4rem' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                            <span
-                              style={{
-                                fontFamily: 'var(--font-mono)',
-                                fontSize: '11px',
-                                fontWeight: 700,
-                                padding: '2px 6px',
-                                borderRadius: '4px',
-                                background: 'rgb(var(--done-stroke) / 0.12)',
-                                color: 'rgb(var(--done-stroke))',
-                                border: '1px solid rgb(var(--done-stroke) / 0.3)',
-                              }}
-                            >
-                              {topic.number}
-                            </span>
-                            <h3 style={{ fontFamily: 'var(--font-hand)', fontSize: '1.05rem', fontWeight: 800 }}>
-                              {topic.title}
-                            </h3>
-                          </div>
-
-                          <span
-                            style={{
-                              fontFamily: 'var(--font-mono)',
-                              fontSize: '11px',
-                              fontWeight: 600,
-                              color: solvedCount > 0 ? 'rgb(var(--done-stroke))' : 'rgb(var(--mute))',
-                            }}
-                          >
-                            {solvedCount}/{allProblems.length}
-                          </span>
-                        </div>
-
-                        {/* Progress Bar */}
-                        <div
-                          style={{
-                            height: '3px',
-                            background: 'rgb(var(--ink) / 0.08)',
-                            borderRadius: '999px',
-                            overflow: 'hidden',
-                          }}
-                        >
-                          <div
-                            style={{
-                              width: `${percent}%`,
-                              height: '100%',
-                              background: 'rgb(var(--done-stroke))',
-                              transition: 'width 250ms ease',
-                            }}
-                          />
-                        </div>
-                      </div>
-
-                      <p
-                        style={{
-                          fontSize: '12px',
-                          color: 'rgb(var(--mute))',
-                          lineHeight: 1.45,
-                          display: '-webkit-box',
-                          WebkitLineClamp: 2,
-                          WebkitBoxOrient: 'vertical',
-                          overflow: 'hidden',
-                        }}
-                      >
-                        {topic.tagline}
-                      </p>
-
-                      {/* Compact Stage List */}
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', marginTop: '0.1rem' }}>
-                        {previewItems.map((prob) => (
-                          <button
-                            key={prob.id}
-                            type="button"
-                            onClick={() => onLaunchWorkspace('foundations', prob.id)}
-                            style={{
-                              padding: '0.42rem 0.65rem',
-                              borderRadius: '6px',
-                              background: 'rgb(var(--paper))',
-                              border: '1px solid rgb(var(--ink) / 0.08)',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                              gap: '0.45rem',
-                              textAlign: 'left',
-                              fontSize: '12.5px',
-                              fontWeight: 500,
-                              cursor: 'pointer',
-                              transition: 'all 140ms ease',
-                            }}
-                            onMouseEnter={(e) => {
-                              e.currentTarget.style.borderColor = 'rgb(var(--done-stroke) / 0.45)';
-                              e.currentTarget.style.background = 'rgb(var(--surface-alt))';
-                            }}
-                            onMouseLeave={(e) => {
-                              e.currentTarget.style.borderColor = 'rgb(var(--ink) / 0.08)';
-                              e.currentTarget.style.background = 'rgb(var(--paper))';
-                            }}
-                          >
-                            <span
-                              style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '0.45rem',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                whiteSpace: 'nowrap',
-                              }}
-                            >
-                              {solvedIds.has(prob.id) ? (
-                                <CheckCircle2 size={13} style={{ color: 'rgb(var(--done-stroke))', flexShrink: 0 }} />
-                              ) : (
-                                <span
-                                  style={{
-                                    width: '5px',
-                                    height: '5px',
-                                    borderRadius: '50%',
-                                    background: 'rgb(var(--ink) / 0.25)',
-                                    flexShrink: 0,
-                                  }}
-                                />
-                              )}
-                              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                {prob.title}
-                              </span>
-                            </span>
-                            <ArrowRight size={12} style={{ color: 'rgb(var(--mute))', flexShrink: 0, opacity: 0.7 }} />
-                          </button>
-                        ))}
-                      </div>
-
-                      {/* Footer Toggle */}
-                      {filteredProblems.length > 3 && !q && (
-                        <button
-                          type="button"
-                          onClick={() => setExpandedGroupId(isExpanded ? null : topic.id)}
-                          style={{
-                            marginTop: '0.15rem',
-                            paddingTop: '0.4rem',
-                            borderTop: '1px dashed rgb(var(--ink) / 0.1)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            fontFamily: 'var(--font-mono)',
-                            fontSize: '11px',
-                            fontWeight: 700,
-                            color: 'rgb(var(--done-stroke))',
-                            cursor: 'pointer',
-                            background: 'none',
-                            borderLeft: 'none',
-                            borderRight: 'none',
-                            borderBottom: 'none',
-                          }}
-                        >
-                          <span>
-                            {isExpanded ? 'Show fewer' : `View all ${filteredProblems.length} stages`}
-                          </span>
-                          {isExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-                        </button>
-                      )}
-                    </div>
-                  );
-                })
-              : activeTab === 'dsa'
-              ? DSA_PATTERNS.map((pat) => {
+            {DSA_PATTERNS.map((pat) => {
                   const allProblems = DSA_PROBLEMS.filter(
                     (p) => p.patternId === pat.id && getPlaylistMatches(selectedPlaylist, p)
                   );
@@ -1244,201 +911,6 @@ export const LandingView: React.FC<LandingViewProps> = ({
                         >
                           <span>
                             {isExpanded ? 'Show fewer' : `View all ${filteredProblems.length} stages`}
-                          </span>
-                          {isExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-                        </button>
-                      )}
-                    </div>
-                  );
-                })
-              : SYSTEM_DESIGN_MODULES.map((mod) => {
-                  const allLessons = SYSTEM_DESIGN_LESSONS.filter((l) => l.moduleId === mod.id);
-                  const filteredLessons = q
-                    ? allLessons.filter(
-                        (l) =>
-                          l.title.toLowerCase().includes(q) ||
-                          (l.subtitle ?? '').toLowerCase().includes(q) ||
-                          mod.title.toLowerCase().includes(q)
-                      )
-                    : allLessons;
-
-                  if (q && filteredLessons.length === 0) return null;
-
-                  const isExpanded = Boolean(q) || expandedGroupId === mod.id;
-                  const solvedCount = allLessons.filter((l) => solvedIds.has(l.id)).length;
-                  const percent = allLessons.length > 0 ? Math.round((solvedCount / allLessons.length) * 100) : 0;
-                  const previewItems = isExpanded ? filteredLessons : filteredLessons.slice(0, 3);
-
-                  return (
-                    <div
-                      key={mod.id}
-                      className="sketch-border-soft curriculum-card"
-                      style={{
-                        background: 'rgb(var(--surface))',
-                        padding: '1rem 1.15rem',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '0.65rem',
-                        borderColor: isExpanded ? 'rgb(var(--accent2) / 0.55)' : 'rgb(var(--ink) / 0.12)',
-                      }}
-                    >
-                      {/* Card Header */}
-                      <div>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.4rem' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                            <span
-                              style={{
-                                fontFamily: 'var(--font-mono)',
-                                fontSize: '11px',
-                                fontWeight: 700,
-                                padding: '2px 6px',
-                                borderRadius: '4px',
-                                background: 'rgb(var(--accent2) / 0.1)',
-                                color: 'rgb(var(--accent2))',
-                                border: '1px solid rgb(var(--accent2) / 0.25)',
-                              }}
-                            >
-                              {mod.number} · {mod.trackType}
-                            </span>
-                            <h3 style={{ fontFamily: 'var(--font-hand)', fontSize: '1.05rem', fontWeight: 800 }}>
-                              {mod.title}
-                            </h3>
-                          </div>
-
-                          <span
-                            style={{
-                              fontFamily: 'var(--font-mono)',
-                              fontSize: '11px',
-                              fontWeight: 600,
-                              color: solvedCount > 0 ? 'rgb(var(--accent2))' : 'rgb(var(--mute))',
-                            }}
-                          >
-                            {solvedCount}/{allLessons.length}
-                          </span>
-                        </div>
-
-                        {/* Progress Bar */}
-                        <div
-                          style={{
-                            height: '3px',
-                            background: 'rgb(var(--ink) / 0.08)',
-                            borderRadius: '999px',
-                            overflow: 'hidden',
-                          }}
-                        >
-                          <div
-                            style={{
-                              width: `${percent}%`,
-                              height: '100%',
-                              background: percent === 100 ? 'rgb(var(--done-stroke))' : 'rgb(var(--accent2))',
-                              transition: 'width 250ms ease',
-                            }}
-                          />
-                        </div>
-                      </div>
-
-                      <p
-                        style={{
-                          fontSize: '12px',
-                          color: 'rgb(var(--mute))',
-                          lineHeight: 1.45,
-                          display: '-webkit-box',
-                          WebkitLineClamp: 2,
-                          WebkitBoxOrient: 'vertical',
-                          overflow: 'hidden',
-                        }}
-                      >
-                        {mod.tagline}
-                      </p>
-
-                      {/* Compact Lesson List */}
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', marginTop: '0.1rem' }}>
-                        {previewItems.map((les) => (
-                          <button
-                            key={les.id}
-                            type="button"
-                            onClick={() => onLaunchWorkspace('system-design', les.id)}
-                            style={{
-                              padding: '0.42rem 0.65rem',
-                              borderRadius: '6px',
-                              background: 'rgb(var(--paper))',
-                              border: '1px solid rgb(var(--ink) / 0.08)',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                              gap: '0.45rem',
-                              textAlign: 'left',
-                              fontSize: '12.5px',
-                              fontWeight: 500,
-                              cursor: 'pointer',
-                              transition: 'all 140ms ease',
-                            }}
-                            onMouseEnter={(e) => {
-                              e.currentTarget.style.borderColor = 'rgb(var(--accent2) / 0.4)';
-                              e.currentTarget.style.background = 'rgb(var(--surface-alt))';
-                            }}
-                            onMouseLeave={(e) => {
-                              e.currentTarget.style.borderColor = 'rgb(var(--ink) / 0.08)';
-                              e.currentTarget.style.background = 'rgb(var(--paper))';
-                            }}
-                          >
-                            <span
-                              style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '0.45rem',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                whiteSpace: 'nowrap',
-                              }}
-                            >
-                              {solvedIds.has(les.id) ? (
-                                <CheckCircle2 size={13} style={{ color: 'rgb(var(--done-stroke))', flexShrink: 0 }} />
-                              ) : (
-                                <span
-                                  style={{
-                                    width: '5px',
-                                    height: '5px',
-                                    borderRadius: '50%',
-                                    background: 'rgb(var(--ink) / 0.25)',
-                                    flexShrink: 0,
-                                  }}
-                                />
-                              )}
-                              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                {les.title}
-                              </span>
-                            </span>
-                            <ArrowRight size={12} style={{ color: 'rgb(var(--mute))', flexShrink: 0, opacity: 0.7 }} />
-                          </button>
-                        ))}
-                      </div>
-
-                      {/* Footer Toggle */}
-                      {filteredLessons.length > 3 && !q && (
-                        <button
-                          type="button"
-                          onClick={() => setExpandedGroupId(isExpanded ? null : mod.id)}
-                          style={{
-                            marginTop: '0.15rem',
-                            paddingTop: '0.4rem',
-                            borderTop: '1px dashed rgb(var(--ink) / 0.1)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            fontFamily: 'var(--font-mono)',
-                            fontSize: '11px',
-                            fontWeight: 700,
-                            color: 'rgb(var(--accent2))',
-                            cursor: 'pointer',
-                            background: 'none',
-                            borderLeft: 'none',
-                            borderRight: 'none',
-                            borderBottom: 'none',
-                          }}
-                        >
-                          <span>
-                            {isExpanded ? 'Show fewer' : `View all ${filteredLessons.length} lessons`}
                           </span>
                           {isExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
                         </button>

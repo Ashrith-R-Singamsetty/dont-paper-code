@@ -4,12 +4,10 @@ import {
   ArrowRight,
   Award,
   BarChart3,
-  BookOpen,
   Calendar,
   CheckCircle2,
   Clock,
   Code2,
-  Cpu,
   Download,
   Flame,
   Moon,
@@ -20,9 +18,7 @@ import {
   Trophy,
   Upload,
 } from 'lucide-react';
-import { FOUNDATIONS_PROBLEMS, FOUNDATIONS_TOPICS } from '../../data/foundationsProblems';
 import { DSA_PATTERNS, DSA_PROBLEMS } from '../../data/dsaProblems';
-import { SYSTEM_DESIGN_LESSONS, SYSTEM_DESIGN_MODULES } from '../../data/systemDesignLessons';
 import { CURATED_PLAYLISTS } from '../../data/playlists';
 import { TrackKind } from '../../types/curriculum';
 
@@ -146,20 +142,12 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
   });
 
   // Calculate high-level progress stats
-  const totalFoundations = FOUNDATIONS_PROBLEMS.length;
-  const solvedFoundationsCount = FOUNDATIONS_PROBLEMS.filter((p) => solvedIds.has(p.id)).length;
-  const foundationsPercent = Math.round((solvedFoundationsCount / totalFoundations) * 100);
-
   const totalDsa = DSA_PROBLEMS.length;
   const solvedDsaCount = DSA_PROBLEMS.filter((p) => solvedIds.has(p.id)).length;
   const dsaPercent = Math.round((solvedDsaCount / totalDsa) * 100);
 
-  const totalSd = SYSTEM_DESIGN_LESSONS.length;
-  const solvedSdCount = SYSTEM_DESIGN_LESSONS.filter((l) => solvedIds.has(l.id)).length;
-  const sdPercent = Math.round((solvedSdCount / totalSd) * 100);
-
-  const totalProblems = totalFoundations + totalDsa + totalSd;
-  const totalSolved = solvedFoundationsCount + solvedDsaCount + solvedSdCount;
+  const totalProblems = totalDsa;
+  const totalSolved = solvedDsaCount;
   const overallPercent = Math.round((totalSolved / totalProblems) * 100);
 
   // Export progress as JSON file
@@ -255,14 +243,6 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
             <button
               type="button"
-              onClick={() => onNavigate('/foundations')}
-              className="nav-link"
-            >
-              <BookOpen size={14} style={{ color: 'rgb(var(--done-stroke))' }} />
-              <span>Foundations</span>
-            </button>
-            <button
-              type="button"
               onClick={() => onNavigate('/dsa')}
               className="nav-link"
             >
@@ -271,11 +251,11 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => onNavigate('/system-design')}
+              onClick={() => onNavigate('/aptitude')}
               className="nav-link"
             >
-              <Cpu size={14} style={{ color: 'rgb(var(--accent2))' }} />
-              <span>System Design</span>
+              <Sparkles size={14} style={{ color: 'rgb(var(--accent))' }} />
+              <span>Aptitude</span>
             </button>
 
             <button
@@ -345,25 +325,6 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
             </div>
           </div>
 
-          {/* Programming Foundations Card */}
-          <div className="sketch-border-soft" style={{ background: 'rgb(var(--surface))', padding: '1.25rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-              <span style={{ fontSize: '12.5px', color: 'rgb(var(--mute))', fontWeight: 600 }}>FOUNDATIONS</span>
-              <BookOpen size={16} style={{ color: 'rgb(var(--done-stroke))' }} />
-            </div>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.45rem', marginBottom: '0.75rem' }}>
-              <span style={{ fontFamily: 'var(--font-hand)', fontSize: '2.2rem', fontWeight: 800 }}>
-                {solvedFoundationsCount}
-              </span>
-              <span style={{ fontSize: '13px', color: 'rgb(var(--mute))' }}>
-                / {totalFoundations} stages ({foundationsPercent}%)
-              </span>
-            </div>
-            <div style={{ height: '5px', background: 'rgb(var(--ink) / 0.08)', borderRadius: '999px', overflow: 'hidden' }}>
-              <div style={{ width: `${foundationsPercent}%`, height: '100%', background: 'rgb(var(--done-stroke))', transition: 'width 300ms ease' }} />
-            </div>
-          </div>
-
           {/* DSA Patterns Card */}
           <div className="sketch-border-soft" style={{ background: 'rgb(var(--surface))', padding: '1.25rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
@@ -380,25 +341,6 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
             </div>
             <div style={{ height: '5px', background: 'rgb(var(--ink) / 0.08)', borderRadius: '999px', overflow: 'hidden' }}>
               <div style={{ width: `${dsaPercent}%`, height: '100%', background: 'rgb(var(--accent))', transition: 'width 300ms ease' }} />
-            </div>
-          </div>
-
-          {/* System Design Card */}
-          <div className="sketch-border-soft" style={{ background: 'rgb(var(--surface))', padding: '1.25rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-              <span style={{ fontSize: '12.5px', color: 'rgb(var(--mute))', fontWeight: 600 }}>SYSTEM DESIGN</span>
-              <Cpu size={16} style={{ color: 'rgb(var(--accent2))' }} />
-            </div>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.45rem', marginBottom: '0.75rem' }}>
-              <span style={{ fontFamily: 'var(--font-hand)', fontSize: '2.2rem', fontWeight: 800 }}>
-                {solvedSdCount}
-              </span>
-              <span style={{ fontSize: '13px', color: 'rgb(var(--mute))' }}>
-                / {totalSd} lessons ({sdPercent}%)
-              </span>
-            </div>
-            <div style={{ height: '5px', background: 'rgb(var(--ink) / 0.08)', borderRadius: '999px', overflow: 'hidden' }}>
-              <div style={{ width: `${sdPercent}%`, height: '100%', background: 'rgb(var(--accent2))', transition: 'width 300ms ease' }} />
             </div>
           </div>
 
@@ -564,71 +506,6 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
         {activeTab === 'overview' && (
           <div>
             <h2 style={{ fontFamily: 'var(--font-hand)', fontSize: '1.25rem', fontWeight: 800, marginBottom: '1rem' }}>
-              {FOUNDATIONS_TOPICS.length} Programming Foundations Topics
-            </h2>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-                gap: '0.85rem',
-                marginBottom: '2.5rem',
-              }}
-            >
-              {FOUNDATIONS_TOPICS.map((topic) => {
-                const problems = FOUNDATIONS_PROBLEMS.filter((p) => p.patternId === topic.id);
-                const solvedCount = problems.filter((p) => solvedIds.has(p.id)).length;
-                const percent = problems.length > 0 ? Math.round((solvedCount / problems.length) * 100) : 0;
-
-                return (
-                  <div
-                    key={topic.id}
-                    className="sketch-border-soft curriculum-card"
-                    style={{ background: 'rgb(var(--surface))', padding: '0.9rem 1rem' }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'rgb(var(--done-stroke))', fontWeight: 700 }}>
-                        {topic.number} · {topic.title}
-                      </span>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 600 }}>
-                        {solvedCount}/{problems.length}
-                      </span>
-                    </div>
-
-                    <div style={{ height: '4px', background: 'rgb(var(--ink) / 0.08)', borderRadius: '999px', overflow: 'hidden', marginBottom: '0.75rem' }}>
-                      <div
-                        style={{
-                          width: `${percent}%`,
-                          height: '100%',
-                          background: 'rgb(var(--done-stroke))',
-                        }}
-                      />
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => onLaunchWorkspace('foundations', problems[0].id)}
-                      style={{
-                        fontSize: '11.5px',
-                        fontWeight: 600,
-                        color: 'rgb(var(--done-stroke))',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.35rem',
-                        cursor: 'pointer',
-                        background: 'none',
-                        border: 'none',
-                        padding: 0,
-                      }}
-                    >
-                      <span>Jump to foundations</span>
-                      <ArrowRight size={12} />
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-
-            <h2 style={{ fontFamily: 'var(--font-hand)', fontSize: '1.25rem', fontWeight: 800, marginBottom: '1rem' }}>
               18 DSA Patterns Breakdown
             </h2>
             <div
@@ -636,7 +513,6 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
                 gap: '0.85rem',
-                marginBottom: '2.5rem',
               }}
             >
               {DSA_PATTERNS.map((pat) => {
@@ -686,70 +562,6 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
                       }}
                     >
                       <span>Jump to stage</span>
-                      <ArrowRight size={12} />
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-
-            <h2 style={{ fontFamily: 'var(--font-hand)', fontSize: '1.25rem', fontWeight: 800, marginBottom: '1rem' }}>
-              10 System Design &amp; Architecture Modules
-            </h2>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-                gap: '0.85rem',
-              }}
-            >
-              {SYSTEM_DESIGN_MODULES.map((mod) => {
-                const lessons = SYSTEM_DESIGN_LESSONS.filter((l) => l.moduleId === mod.id);
-                const solvedCount = lessons.filter((l) => solvedIds.has(l.id)).length;
-                const percent = lessons.length > 0 ? Math.round((solvedCount / lessons.length) * 100) : 0;
-
-                return (
-                  <div
-                    key={mod.id}
-                    className="sketch-border-soft curriculum-card"
-                    style={{ background: 'rgb(var(--surface))', padding: '0.9rem 1rem' }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'rgb(var(--accent2))', fontWeight: 700 }}>
-                        {mod.number} · {mod.title}
-                      </span>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 600 }}>
-                        {solvedCount}/{lessons.length}
-                      </span>
-                    </div>
-
-                    <div style={{ height: '4px', background: 'rgb(var(--ink) / 0.08)', borderRadius: '999px', overflow: 'hidden', marginBottom: '0.75rem' }}>
-                      <div
-                        style={{
-                          width: `${percent}%`,
-                          height: '100%',
-                          background: percent === 100 ? 'rgb(var(--done-stroke))' : 'rgb(var(--accent2))',
-                        }}
-                      />
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => onLaunchWorkspace('system-design', lessons[0].id)}
-                      style={{
-                        fontSize: '11.5px',
-                        fontWeight: 600,
-                        color: 'rgb(var(--accent2))',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.35rem',
-                        cursor: 'pointer',
-                        background: 'none',
-                        border: 'none',
-                        padding: 0,
-                      }}
-                    >
-                      <span>Jump to blueprint</span>
                       <ArrowRight size={12} />
                     </button>
                   </div>
@@ -813,18 +625,8 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
               ) : (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '0.85rem' }}>
                   {dueToday.map((item) => {
-                    const foundProb = FOUNDATIONS_PROBLEMS.find((p) => p.id === item.problemId);
-                    const dsaProb = DSA_PROBLEMS.find((p) => p.id === item.problemId);
-                    const prob =
-                      foundProb ??
-                      dsaProb ??
-                      SYSTEM_DESIGN_LESSONS.find((l) => l.id === item.problemId);
+                    const prob = DSA_PROBLEMS.find((p) => p.id === item.problemId);
                     if (!prob) return null;
-                    const targetTrack: TrackKind = foundProb
-                      ? 'foundations'
-                      : dsaProb
-                        ? 'dsa'
-                        : 'system-design';
 
                     return (
                       <div
@@ -859,7 +661,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginTop: '0.25rem' }}>
                           <button
                             type="button"
-                            onClick={() => onLaunchWorkspace(targetTrack, item.problemId)}
+                            onClick={() => onLaunchWorkspace('dsa', item.problemId)}
                             className="cc-btn-solid"
                             style={{ padding: '0.35rem 0.75rem', fontSize: '12px' }}
                           >
@@ -899,10 +701,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
                 </h3>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '0.75rem' }}>
                   {upcoming.map((item) => {
-                    const prob =
-                      FOUNDATIONS_PROBLEMS.find((p) => p.id === item.problemId) ??
-                      DSA_PROBLEMS.find((p) => p.id === item.problemId) ??
-                      SYSTEM_DESIGN_LESSONS.find((l) => l.id === item.problemId);
+                    const prob = DSA_PROBLEMS.find((p) => p.id === item.problemId);
                     if (!prob) return null;
                     const daysLeft = Math.max(1, Math.ceil((item.nextReviewAt - Date.now()) / (24 * 60 * 60 * 1000)));
 
