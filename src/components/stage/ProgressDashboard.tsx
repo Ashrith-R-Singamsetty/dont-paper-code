@@ -20,7 +20,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { DSA_PATTERNS, DSA_PROBLEMS } from '../../data/dsaProblems';
-import { FOUNDATION_CHAPTERS } from '../foundations/foundationsCatalog';
+import { FOUNDATION_CHAPTER_ALIASES, FOUNDATION_CHAPTERS } from '../foundations/foundationsCatalog';
 import { CURATED_PLAYLISTS } from '../../data/playlists';
 import { TrackKind } from '../../types/curriculum';
 
@@ -154,7 +154,13 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
       const arr = raw ? JSON.parse(raw) : [];
       if (!Array.isArray(arr)) return 0;
       const validIds = new Set(FOUNDATION_CHAPTERS.map((c) => c.id));
-      return arr.filter((id) => typeof id === 'string' && validIds.has(id)).length;
+      const uniqueDone = new Set<string>();
+      arr.forEach((id) => {
+        if (typeof id !== 'string') return;
+        const mapped = FOUNDATION_CHAPTER_ALIASES[id] ?? id;
+        if (validIds.has(mapped)) uniqueDone.add(mapped);
+      });
+      return uniqueDone.size;
     } catch {
       return 0;
     }

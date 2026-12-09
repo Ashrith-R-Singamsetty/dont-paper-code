@@ -1,37 +1,65 @@
 import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowLeftRight,
   ArrowRight,
   BarChart2,
   Blocks,
   Box,
+  Calculator,
   Check,
   CheckCircle2,
   Cog,
   Compass,
+  Copy,
+  Cpu,
+  Eye,
   GitBranch,
+  GitFork,
   KeyRound,
   Layers,
   LayoutGrid,
+  Link2,
+  Lock,
   LucideIcon,
   Moon,
+  Network,
   Repeat,
   Rocket,
+  ShieldAlert,
   Sparkles,
   Sun,
   TrendingUp,
+  Type,
   XCircle,
 } from 'lucide-react';
-import { FOUNDATION_CHAPTERS, FoundationChapter } from './foundationsCatalog';
+import {
+  FOUNDATION_CHAPTER_ALIASES,
+  FOUNDATION_CHAPTERS,
+  FOUNDATION_UNITS,
+  FoundationIconName,
+} from './foundationsCatalog';
 import { VariablesPlayground } from './playgrounds/VariablesPlayground';
+import { OperatorsPlayground } from './playgrounds/OperatorsPlayground';
 import { ConditionalsPlayground } from './playgrounds/ConditionalsPlayground';
 import { LoopsPlayground } from './playgrounds/LoopsPlayground';
 import { FunctionsPlayground } from './playgrounds/FunctionsPlayground';
-import { ArraysStringsPlayground } from './playgrounds/ArraysStringsPlayground';
+import { ErrorHandlingPlayground } from './playgrounds/ErrorHandlingPlayground';
+import { ArraysPlayground } from './playgrounds/ArraysPlayground';
+import { StringsPlayground } from './playgrounds/StringsPlayground';
+import { LinkedListsPlayground } from './playgrounds/LinkedListsPlayground';
+import { StacksPlayground } from './playgrounds/StacksPlayground';
+import { QueuesPlayground } from './playgrounds/QueuesPlayground';
 import { MapsSetsPlayground } from './playgrounds/MapsSetsPlayground';
+import { OopClassesPlayground } from './playgrounds/OopClassesPlayground';
+import { OopEncapsulationPlayground } from './playgrounds/OopEncapsulationPlayground';
+import { OopInheritancePlayground } from './playgrounds/OopInheritancePlayground';
+import { OopPolymorphismPlayground } from './playgrounds/OopPolymorphismPlayground';
+import { OopAbstractionPlayground } from './playgrounds/OopAbstractionPlayground';
 import { SortingPlayground } from './playgrounds/SortingPlayground';
 import { RecursionPlayground } from './playgrounds/RecursionPlayground';
-import { OopPlayground } from './playgrounds/OopPlayground';
+import { TreesGraphsPlayground } from './playgrounds/TreesGraphsPlayground';
+import { MemoryIoAsyncPlayground } from './playgrounds/MemoryIoAsyncPlayground';
 import { ComplexityPlayground } from './playgrounds/ComplexityPlayground';
 
 export const FOUNDATIONS_DONE_KEY = 'dpc:foundations_done';
@@ -44,16 +72,28 @@ export interface FoundationsViewProps {
   initialChapterId?: string;
 }
 
-const CHAPTER_ICONS: Record<FoundationChapter['iconName'], LucideIcon> = {
+const CHAPTER_ICONS: Record<FoundationIconName, LucideIcon> = {
   Box,
+  Calculator,
   GitBranch,
   Repeat,
   Cog,
+  ShieldAlert,
   LayoutGrid,
-  KeyRound,
-  BarChart2,
+  Type,
+  Link2,
   Layers,
+  ArrowLeftRight,
+  KeyRound,
   Blocks,
+  Lock,
+  GitFork,
+  Sparkles,
+  Eye,
+  BarChart2,
+  Copy,
+  Network,
+  Cpu,
   TrendingUp,
 };
 
@@ -62,7 +102,13 @@ function loadCompletedChapters(): string[] {
     const raw = localStorage.getItem(FOUNDATIONS_DONE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+    if (!Array.isArray(parsed)) return [];
+    const validIds = new Set(FOUNDATION_CHAPTERS.map((c) => c.id));
+    const normalized = parsed
+      .filter((x): x is string => typeof x === 'string')
+      .map((id) => FOUNDATION_CHAPTER_ALIASES[id] ?? id)
+      .filter((id) => validIds.has(id));
+    return Array.from(new Set(normalized));
   } catch {
     return [];
   }
@@ -72,22 +118,46 @@ function renderPlayground(chapterId: string): React.ReactNode {
   switch (chapterId) {
     case 'variables-memory':
       return <VariablesPlayground />;
+    case 'operators-expressions':
+      return <OperatorsPlayground />;
     case 'conditionals':
       return <ConditionalsPlayground />;
     case 'loops':
       return <LoopsPlayground />;
     case 'functions':
       return <FunctionsPlayground />;
-    case 'arrays-strings':
-      return <ArraysStringsPlayground />;
+    case 'error-handling':
+      return <ErrorHandlingPlayground />;
+    case 'arrays':
+      return <ArraysPlayground />;
+    case 'strings':
+      return <StringsPlayground />;
+    case 'linked-lists':
+      return <LinkedListsPlayground />;
+    case 'stacks':
+      return <StacksPlayground />;
+    case 'queues':
+      return <QueuesPlayground />;
     case 'maps-sets':
       return <MapsSetsPlayground />;
+    case 'oop-classes-objects':
+      return <OopClassesPlayground />;
+    case 'oop-encapsulation':
+      return <OopEncapsulationPlayground />;
+    case 'oop-inheritance':
+      return <OopInheritancePlayground />;
+    case 'oop-polymorphism':
+      return <OopPolymorphismPlayground />;
+    case 'oop-abstraction':
+      return <OopAbstractionPlayground />;
     case 'sorting':
       return <SortingPlayground />;
     case 'recursion':
       return <RecursionPlayground />;
-    case 'oops':
-      return <OopPlayground />;
+    case 'trees-graphs':
+      return <TreesGraphsPlayground />;
+    case 'memory-io-async':
+      return <MemoryIoAsyncPlayground />;
     case 'complexity-bridge':
       return <ComplexityPlayground />;
     default:
@@ -102,9 +172,10 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
   onLaunchDsa,
   initialChapterId,
 }) => {
-  const resolveChapterIdx = (id?: string) => {
-    if (!id) return 0;
-    const found = FOUNDATION_CHAPTERS.findIndex((c) => c.id === id);
+  const resolveChapterIdx = (rawId?: string) => {
+    if (!rawId) return 0;
+    const mapped = FOUNDATION_CHAPTER_ALIASES[rawId] ?? rawId;
+    const found = FOUNDATION_CHAPTERS.findIndex((c) => c.id === mapped);
     return found >= 0 ? found : 0;
   };
 
@@ -129,6 +200,7 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
   }, [completedIds]);
 
   const activeChapter = FOUNDATION_CHAPTERS[activeIdx] || FOUNDATION_CHAPTERS[0];
+  const activeUnit = FOUNDATION_UNITS.find((u) => u.id === activeChapter.unitId) ?? FOUNDATION_UNITS[0];
   const isCompleted = completedIds.includes(activeChapter.id);
   const progressPct = Math.round((completedIds.length / FOUNDATION_CHAPTERS.length) * 100);
   const ActiveIcon = CHAPTER_ICONS[activeChapter.iconName];
@@ -177,7 +249,7 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
       >
         <div
           style={{
-            maxWidth: '1260px',
+            maxWidth: '1280px',
             margin: '0 auto',
             padding: '0.68rem 1.25rem',
             display: 'flex',
@@ -272,7 +344,7 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
       </header>
 
       {/* Main Studio Shell */}
-      <main style={{ maxWidth: '1260px', margin: '0 auto', padding: '1.35rem 1.25rem 3rem' }}>
+      <main style={{ maxWidth: '1280px', margin: '0 auto', padding: '1.35rem 1.25rem 3rem' }}>
         {/* Mobile Horizontal Chapter Selector */}
         <div className="foundations-mobile-strip" style={{ marginBottom: '1rem' }}>
           {FOUNDATION_CHAPTERS.map((chap, idx) => {
@@ -293,9 +365,7 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
                     : done
                       ? 'rgb(var(--done-stroke) / 0.4)'
                       : 'rgb(var(--ink) / 0.14)',
-                  background: active
-                    ? 'rgb(var(--done-bg))'
-                    : 'rgb(var(--surface))',
+                  background: active ? 'rgb(var(--done-bg))' : 'rgb(var(--surface))',
                   color: active ? 'rgb(var(--done-stroke))' : 'rgb(var(--ink))',
                 }}
               >
@@ -307,7 +377,7 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
         </div>
 
         <div className="foundations-grid">
-          {/* Left Desktop Chapter Rail */}
+          {/* Left Desktop 4-Unit Chapter Rail */}
           <aside className="foundations-rail">
             <div
               className="ui-card"
@@ -315,7 +385,7 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
                 padding: '0.95rem',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '0.85rem',
+                gap: '0.95rem',
                 background: 'rgb(var(--surface-alt))',
               }}
             >
@@ -323,107 +393,115 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
                   <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, color: 'rgb(var(--done-stroke))', letterSpacing: '0.04em' }}>
-                    PRE-DSA VISUAL PATH
+                    COMPLETE VISUAL PATH
                   </span>
                   <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 800 }}>
                     {progressPct}%
                   </span>
                 </div>
-                <div
-                  style={{
-                    height: '6px',
-                    borderRadius: '999px',
-                    background: 'rgb(var(--ink) / 0.1)',
-                    overflow: 'hidden',
-                  }}
-                >
-                  <div
-                    style={{
-                      width: `${progressPct}%`,
-                      height: '100%',
-                      background: 'rgb(var(--done-stroke))',
-                      transition: 'width 240ms ease',
-                    }}
-                  />
+                <div style={{ height: '6px', borderRadius: '999px', background: 'rgb(var(--ink) / 0.1)', overflow: 'hidden' }}>
+                  <div style={{ width: `${progressPct}%`, height: '100%', background: 'rgb(var(--done-stroke))', transition: 'width 240ms ease' }} />
                 </div>
                 <p style={{ margin: '0.45rem 0 0', fontSize: '11.5px', color: 'rgb(var(--mute))', lineHeight: 1.45 }}>
-                  10 language-free interactive labs. Learn how computing works visually before touching DSA code.
+                  {FOUNDATION_CHAPTERS.length} language-free visual labs across 4 units. Master every core concept before DSA.
                 </p>
               </div>
 
-              {/* Chapter Items */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.32rem' }}>
-                {FOUNDATION_CHAPTERS.map((chap, idx) => {
-                  const Icon = CHAPTER_ICONS[chap.iconName];
-                  const active = idx === activeIdx;
-                  const done = completedIds.includes(chap.id);
+              {/* 4 Grouped Units */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+                {FOUNDATION_UNITS.map((unit) => {
+                  const unitChapters = FOUNDATION_CHAPTERS.filter((c) => c.unitId === unit.id);
+                  const unitDone = unitChapters.filter((c) => completedIds.includes(c.id)).length;
                   return (
-                    <button
-                      key={chap.id}
-                      type="button"
-                      onClick={() => selectChapter(idx)}
-                      style={{
-                        textAlign: 'left',
-                        padding: '0.56rem 0.68rem',
-                        borderRadius: '8px',
-                        border: `1.5px solid ${active ? 'rgb(var(--done-stroke))' : 'transparent'}`,
-                        background: active ? 'rgb(var(--surface))' : 'transparent',
-                        display: 'flex',
-                        alignItems: 'flex-start',
-                        gap: '0.55rem',
-                        transition: 'all 140ms ease',
-                      }}
-                    >
-                      <span
+                    <div key={unit.id} style={{ display: 'flex', flexDirection: 'column', gap: '0.28rem' }}>
+                      <div
                         style={{
-                          width: '26px',
-                          height: '26px',
-                          borderRadius: '6px',
-                          flexShrink: 0,
-                          display: 'inline-flex',
+                          display: 'flex',
+                          justifyContent: 'space-between',
                           alignItems: 'center',
-                          justifyContent: 'center',
-                          background: active
-                            ? 'rgb(var(--done-bg))'
-                            : done
-                              ? 'rgb(var(--done-bg))'
-                              : 'rgb(var(--surface))',
-                          color: active || done ? 'rgb(var(--done-stroke))' : 'rgb(var(--sketch))',
-                          border: `1px solid ${active || done ? 'rgb(var(--done-stroke) / 0.45)' : 'rgb(var(--ink) / 0.12)'}`,
-                          marginTop: '1px',
+                          padding: '0 0.3rem 0.15rem',
+                          borderBottom: '1px solid rgb(var(--ink) / 0.08)',
                         }}
                       >
-                        {done ? <Check size={13} /> : <Icon size={13} />}
-                      </span>
-
-                      <div style={{ minWidth: 0, flex: 1 }}>
-                        <div
-                          style={{
-                            fontSize: '12.5px',
-                            fontWeight: active ? 800 : 600,
-                            color: active ? 'rgb(var(--ink))' : 'rgb(var(--sketch))',
-                            lineHeight: 1.25,
-                          }}
-                        >
-                          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', opacity: 0.7, marginRight: '4px' }}>
-                            {chap.number}
-                          </span>
-                          {chap.shortTitle}
-                        </div>
-                        <div
-                          style={{
-                            fontSize: '11px',
-                            color: 'rgb(var(--mute))',
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            marginTop: '1px',
-                          }}
-                        >
-                          {chap.metaphor}
-                        </div>
+                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9.5px', fontWeight: 800, color: 'rgb(var(--mute))', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
+                          {unit.title}
+                        </span>
+                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9.5px', fontWeight: 700, color: unitDone === unitChapters.length ? 'rgb(var(--done-stroke))' : 'rgb(var(--mute))' }}>
+                          {unitDone}/{unitChapters.length}
+                        </span>
                       </div>
-                    </button>
+
+                      {unitChapters.map((chap) => {
+                        const globalIdx = FOUNDATION_CHAPTERS.findIndex((c) => c.id === chap.id);
+                        const Icon = CHAPTER_ICONS[chap.iconName];
+                        const active = globalIdx === activeIdx;
+                        const done = completedIds.includes(chap.id);
+                        return (
+                          <button
+                            key={chap.id}
+                            type="button"
+                            onClick={() => selectChapter(globalIdx)}
+                            style={{
+                              textAlign: 'left',
+                              padding: '0.48rem 0.6rem',
+                              borderRadius: '8px',
+                              border: `1.5px solid ${active ? 'rgb(var(--done-stroke))' : 'transparent'}`,
+                              background: active ? 'rgb(var(--surface))' : 'transparent',
+                              display: 'flex',
+                              alignItems: 'flex-start',
+                              gap: '0.5rem',
+                              transition: 'all 140ms ease',
+                            }}
+                          >
+                            <span
+                              style={{
+                                width: '24px',
+                                height: '24px',
+                                borderRadius: '6px',
+                                flexShrink: 0,
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                background: active || done ? 'rgb(var(--done-bg))' : 'rgb(var(--surface))',
+                                color: active || done ? 'rgb(var(--done-stroke))' : 'rgb(var(--sketch))',
+                                border: `1px solid ${active || done ? 'rgb(var(--done-stroke) / 0.45)' : 'rgb(var(--ink) / 0.12)'}`,
+                                marginTop: '1px',
+                              }}
+                            >
+                              {done ? <Check size={12} /> : <Icon size={12} />}
+                            </span>
+
+                            <div style={{ minWidth: 0, flex: 1 }}>
+                              <div
+                                style={{
+                                  fontSize: '12px',
+                                  fontWeight: active ? 800 : 600,
+                                  color: active ? 'rgb(var(--ink))' : 'rgb(var(--sketch))',
+                                  lineHeight: 1.25,
+                                }}
+                              >
+                                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', opacity: 0.7, marginRight: '4px' }}>
+                                  {chap.number}
+                                </span>
+                                {chap.shortTitle}
+                              </div>
+                              <div
+                                style={{
+                                  fontSize: '10.5px',
+                                  color: 'rgb(var(--mute))',
+                                  whiteSpace: 'nowrap',
+                                  overflow: 'hidden',
+                                  textOverflow: 'ellipsis',
+                                  marginTop: '1px',
+                                }}
+                              >
+                                {chap.metaphor}
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
                   );
                 })}
               </div>
@@ -466,8 +544,11 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
                   >
                     CHAPTER {activeChapter.number} / {FOUNDATION_CHAPTERS.length}
                   </span>
+                  <span className="ui-chip" style={{ fontWeight: 600, color: 'rgb(var(--accent2))' }}>
+                    {activeUnit.title}
+                  </span>
                   <span className="ui-chip" style={{ fontWeight: 600, color: 'rgb(var(--sketch))' }}>
-                    <Sparkles size={11} /> Zero Syntax · Pure Visual Intuition
+                    <Sparkles size={11} /> Zero Syntax · Pure Visual
                   </span>
                 </div>
 
@@ -521,13 +602,7 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
             </section>
 
             {/* 2. Interactive Visual Sandbox Centerpiece */}
-            <section
-              className="sketch-border"
-              style={{
-                background: 'rgb(var(--surface))',
-                overflow: 'hidden',
-              }}
-            >
+            <section className="sketch-border" style={{ background: 'rgb(var(--surface))', overflow: 'hidden' }}>
               <div
                 style={{
                   padding: '0.72rem 1.15rem',
@@ -558,13 +633,7 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
               <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 800, color: 'rgb(var(--mute))', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
                 3 Mental Models to Remember
               </div>
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(225px, 1fr))',
-                  gap: '0.85rem',
-                }}
-              >
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(225px, 1fr))', gap: '0.85rem' }}>
                 {activeChapter.mentalModels.map((model) => (
                   <div
                     key={model.title}
@@ -699,13 +768,7 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
               <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 800, color: 'rgb(var(--mute))', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
                 Where This Appears in DSA
               </div>
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-                  gap: '0.8rem',
-                }}
-              >
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '0.8rem' }}>
                 {activeChapter.dsaBridges.map((bridge) => (
                   <button
                     key={bridge.dsaId}

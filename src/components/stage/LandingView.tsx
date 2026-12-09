@@ -19,7 +19,7 @@ import {
   X,
 } from 'lucide-react';
 import { DSA_PATTERNS, DSA_PROBLEMS } from '../../data/dsaProblems';
-import { FOUNDATION_CHAPTERS } from '../foundations/foundationsCatalog';
+import { FOUNDATION_CHAPTERS, FOUNDATION_UNITS } from '../foundations/foundationsCatalog';
 import { CURATED_PLAYLISTS, getPlaylistMatches } from '../../data/playlists';
 import { TrackKind } from '../../types/curriculum';
 
@@ -550,15 +550,15 @@ export const LandingView: React.FC<LandingViewProps> = ({
                     <Compass size={12} /> STAGE 0 · LANGUAGE-FREE VISUAL FOUNDATIONS
                   </span>
                   <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'rgb(var(--mute))' }}>
-                    Zero code syntax · 10 interactive sandboxes
+                    Zero code syntax · {FOUNDATION_CHAPTERS.length} interactive sandboxes · {FOUNDATION_UNITS.length} units
                   </span>
                 </div>
                 <h2 style={{ fontFamily: 'var(--font-hand)', fontSize: '1.3rem', fontWeight: 800, lineHeight: 1.2 }}>
-                  New to programming before DSA? Build pure visual intuition first.
+                  Master every programming foundation visually before writing DSA code.
                 </h2>
                 <p style={{ fontSize: '13px', color: 'rgb(var(--sketch))', lineHeight: 1.55 }}>
-                  Play directly with memory lockers, logic gates, loop conveyors, sorting bars, Russian-doll recursion,
-                  and OOP robot blueprints — designed separately from DSA so every core concept clicks visually.
+                  Play directly with loops, arrays, strings, linked lists, stacks, queues, complete OOP (all 4 pillars),
+                  sorting, recursion, trees &amp; graphs, and runtime memory — 100% language-free.
                 </p>
               </div>
 
@@ -577,25 +577,63 @@ export const LandingView: React.FC<LandingViewProps> = ({
               </button>
             </div>
 
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.42rem' }}>
-              {FOUNDATION_CHAPTERS.map((chap) => (
-                <button
-                  key={chap.id}
-                  type="button"
-                  onClick={() => onNavigate(`/foundations/${chap.id}`)}
-                  className="ui-chip"
-                  style={{
-                    padding: '0.3rem 0.65rem',
-                    fontSize: '11.5px',
-                    fontWeight: 600,
-                    background: 'rgb(var(--surface-alt))',
-                    color: 'rgb(var(--ink))',
-                  }}
-                >
-                  <span style={{ color: 'rgb(var(--done-stroke))', fontWeight: 800 }}>{chap.number}</span>
-                  <span>{chap.shortTitle}</span>
-                </button>
-              ))}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(255px, 1fr))',
+                gap: '0.7rem',
+              }}
+            >
+              {FOUNDATION_UNITS.map((unit) => {
+                const unitChaps = FOUNDATION_CHAPTERS.filter((c) => c.unitId === unit.id);
+                return (
+                  <div
+                    key={unit.id}
+                    style={{
+                      padding: '0.75rem 0.85rem',
+                      borderRadius: '9px',
+                      background: 'rgb(var(--surface-alt))',
+                      border: '1px solid rgb(var(--ink) / 0.08)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.45rem',
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: '10px',
+                        fontWeight: 800,
+                        letterSpacing: '0.04em',
+                        color: 'rgb(var(--done-stroke))',
+                        textTransform: 'uppercase',
+                      }}
+                    >
+                      {unit.title}
+                    </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
+                      {unitChaps.map((chap) => (
+                        <button
+                          key={chap.id}
+                          type="button"
+                          onClick={() => onNavigate(`/foundations/${chap.id}`)}
+                          className="ui-chip"
+                          style={{
+                            padding: '0.24rem 0.56rem',
+                            fontSize: '11px',
+                            fontWeight: 600,
+                            background: 'rgb(var(--surface))',
+                            color: 'rgb(var(--ink))',
+                          }}
+                        >
+                          <span style={{ color: 'rgb(var(--done-stroke))', fontWeight: 800 }}>{chap.number}</span>
+                          <span>{chap.shortTitle}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </section>
