@@ -12,6 +12,7 @@ import {
   Search,
   Sparkles,
   Sun,
+  Terminal,
   Type,
 } from 'lucide-react';
 
@@ -104,6 +105,14 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({
               style={{ padding: '0.32rem 0.7rem' }}
             >
               <Code2 size={13} style={{ color: 'rgb(var(--accent))' }} /> /dsa
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('/code')}
+              className="ui-chip"
+              style={{ padding: '0.32rem 0.7rem' }}
+            >
+              <Terminal size={13} style={{ color: 'rgb(var(--accent2))' }} /> /code
             </button>
             <button
               type="button"

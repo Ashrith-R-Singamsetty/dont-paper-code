@@ -14,6 +14,7 @@ import {
   Search,
   Sparkles,
   Sun,
+  Terminal,
   Trophy,
   WifiOff,
   X,
@@ -142,7 +143,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   letterSpacing: '0.02em',
                 }}
               >
-                Foundations · Visual DSA · Aptitude
+                Foundations · Visual DSA · Code Arena · Aptitude
               </div>
             </div>
           </button>
@@ -165,6 +166,14 @@ export const LandingView: React.FC<LandingViewProps> = ({
               >
                 <Code2 size={14} style={{ color: 'rgb(var(--accent))' }} />
                 <span>DSA Patterns</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('/code')}
+                className="nav-link"
+              >
+                <Terminal size={14} style={{ color: 'rgb(var(--accent2))' }} />
+                <span>Code Arena</span>
               </button>
               <button
                 type="button"
@@ -328,6 +337,18 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 className="cc-btn-solid"
               >
                 <Play size={14} /> Launch DSA Stage
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('/code')}
+                className="cc-btn-outline"
+                style={{
+                  borderColor: 'rgb(var(--accent2) / 0.65)',
+                  background: 'rgb(var(--read-bg))',
+                  color: 'rgb(var(--accent2))',
+                }}
+              >
+                <Terminal size={14} /> Code Arena (C++/Java/Py)
               </button>
               <button
                 type="button"
@@ -562,19 +583,35 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={() => onNavigate('/foundations')}
-                className="cc-btn-solid"
-                style={{
-                  background: 'rgb(var(--done-stroke))',
-                  color: '#fff',
-                  padding: '0.6rem 1.1rem',
-                  fontSize: '13px',
-                }}
-              >
-                Open Foundations Stage <ArrowRight size={14} />
-              </button>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/foundations')}
+                  className="cc-btn-solid"
+                  style={{
+                    background: 'rgb(var(--done-stroke))',
+                    color: '#fff',
+                    padding: '0.58rem 1.05rem',
+                    fontSize: '12.5px',
+                  }}
+                >
+                  Open Visual Labs <ArrowRight size={14} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/code/patterns')}
+                  className="cc-btn-outline"
+                  style={{
+                    borderColor: 'rgb(var(--accent2) / 0.55)',
+                    background: 'rgb(var(--read-bg))',
+                    color: 'rgb(var(--accent2))',
+                    padding: '0.58rem 0.95rem',
+                    fontSize: '12.5px',
+                  }}
+                >
+                  <Terminal size={13} /> Code 22 Star Patterns &amp; OOP
+                </button>
+              </div>
             </div>
 
             <div

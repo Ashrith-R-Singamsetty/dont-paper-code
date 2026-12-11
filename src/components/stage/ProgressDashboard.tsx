@@ -16,6 +16,7 @@ import {
   RotateCcw,
   Sparkles,
   Sun,
+  Terminal,
   Trophy,
   Upload,
 } from 'lucide-react';
@@ -277,6 +278,14 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
             >
               <Code2 size={14} style={{ color: 'rgb(var(--accent))' }} />
               <span>DSA Stages</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('/code')}
+              className="nav-link"
+            >
+              <Terminal size={14} style={{ color: 'rgb(var(--accent2))' }} />
+              <span>Code Arena</span>
             </button>
             <button
               type="button"

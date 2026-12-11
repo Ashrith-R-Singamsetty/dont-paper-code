@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { Search, Terminal, X } from 'lucide-react';
 import { DSA_PROBLEMS } from '../../data/dsaProblems';
 import { FOUNDATION_CHAPTERS } from '../foundations/foundationsCatalog';
 import { TrackKind } from '../../types/curriculum';
@@ -96,6 +96,75 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, o
 
         {/* Results List */}
         <div style={{ maxHeight: '380px', overflowY: 'auto', padding: '0.6rem' }}>
+          {onNavigate && (!q || 'code arena c++ java python compiler scratchpad leetcode star patterns oop foundations'.includes(q)) && (
+            <div style={{ marginBottom: '0.6rem', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  onNavigate('/code');
+                  onClose();
+                }}
+                style={{
+                  width: '100%',
+                  textAlign: 'left',
+                  padding: '0.52rem 0.68rem',
+                  borderRadius: '8px',
+                  background: 'rgb(var(--read-bg))',
+                  border: '1px solid rgb(var(--accent2) / 0.4)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '0.5rem',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+                  <Terminal size={15} style={{ color: 'rgb(var(--accent2))' }} />
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: '13px', color: 'rgb(var(--ink))' }}>
+                      Open LeetCode Code Arena (C++ / Java / Python)
+                    </div>
+                    <div style={{ fontSize: '11px', color: 'rgb(var(--sketch))' }}>
+                      50 Foundations &amp; 22 Star Patterns + 30 DSA Challenges + Scratchpad
+                    </div>
+                  </div>
+                </div>
+                <span className="ui-chip" style={{ color: 'rgb(var(--accent2))', fontWeight: 700 }}>/code</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onNavigate('/code/patterns');
+                  onClose();
+                }}
+                style={{
+                  width: '100%',
+                  textAlign: 'left',
+                  padding: '0.48rem 0.68rem',
+                  borderRadius: '8px',
+                  background: 'rgb(var(--done-bg))',
+                  border: '1px solid rgb(var(--done-stroke) / 0.4)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '0.5rem',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+                  <Terminal size={14} style={{ color: 'rgb(var(--done-stroke))' }} />
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: '12.5px', color: 'rgb(var(--ink))' }}>
+                      ★ Striver 22 Star &amp; Number Patterns + Complete OOP Arena
+                    </div>
+                    <div style={{ fontSize: '11px', color: 'rgb(var(--sketch))' }}>
+                      Logic building loops, conditionals, classes, encapsulation, inheritance &amp; polymorphism
+                    </div>
+                  </div>
+                </div>
+                <span className="ui-chip" style={{ color: 'rgb(var(--done-stroke))', fontWeight: 700 }}>/code/patterns</span>
+              </button>
+            </div>
+          )}
+
           {foundationMatches.length > 0 && onNavigate && (
             <div style={{ marginBottom: '0.65rem' }}>
               <div

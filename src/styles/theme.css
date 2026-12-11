@@ -432,3 +432,29 @@ input[type='range'].scrubber::-webkit-slider-thumb:hover {
     padding-bottom: 0.35rem;
   }
 }
+
+/* LeetCode-style Coding Arena Split Layout */
+.coder-workspace {
+  display: grid;
+  grid-template-columns: minmax(320px, 0.92fr) minmax(0, 1.28fr);
+  gap: 0.85rem;
+  height: calc(100vh - 60px);
+  padding: 0.85rem 1rem;
+  overflow: hidden;
+}
+
+.coder-pane-scroll {
+  overflow-y: auto;
+  min-height: 0;
+}
+
+@media (max-width: 980px) {
+  .coder-workspace {
+    grid-template-columns: 1fr;
+    height: auto;
+    overflow: visible;
+  }
+  .coder-pane-scroll {
+    overflow-y: visible;
+  }
+}

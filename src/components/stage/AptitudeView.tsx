@@ -16,6 +16,7 @@ interface AptitudeViewProps {
   onNavigateHome: () => void;
   onNavigateFoundations: () => void;
   onNavigateDSA: () => void;
+  onNavigateCode: () => void;
   onNavigateDesignSystem: () => void;
 }
 
@@ -48,6 +49,7 @@ export const AptitudeView: React.FC<AptitudeViewProps> = ({
   onNavigateHome,
   onNavigateFoundations,
   onNavigateDSA,
+  onNavigateCode,
   onNavigateDesignSystem,
 }) => {
   // Hero live demo state (matches module 17077 AptitudeDemo from dsa.chaicode.com/aptitude)
@@ -304,6 +306,18 @@ export const AptitudeView: React.FC<AptitudeViewProps> = ({
                 }}
               >
                 DSA Visual
+              </button>
+              <button
+                onClick={onNavigateCode}
+                style={{
+                  padding: '0.38rem 0.75rem',
+                  borderRadius: '6px',
+                  fontSize: '13px',
+                  fontWeight: 600,
+                  color: 'rgb(var(--accent2))',
+                }}
+              >
+                Code Arena
               </button>
               <button
                 onClick={() => setViewMode('landing')}

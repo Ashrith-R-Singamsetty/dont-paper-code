@@ -19,6 +19,7 @@ import {
   Share2,
   Sparkles,
   Sun,
+  Terminal,
 } from 'lucide-react';
 import { DSA_PATTERNS, DSA_PROBLEMS } from './data/dsaProblems';
 import { DsaApproach, TrackKind } from './types/curriculum';
@@ -30,6 +31,9 @@ import { LandingView } from './components/stage/LandingView';
 // Code-split heavy views into lazy chunks so initial load remains ultra-fast
 const FoundationsView = React.lazy(() =>
   import('./components/foundations/FoundationsView').then((m) => ({ default: m.FoundationsView }))
+);
+const CodingArenaView = React.lazy(() =>
+  import('./components/coder/CodingArenaView').then((m) => ({ default: m.CodingArenaView }))
 );
 const AptitudeView = React.lazy(() =>
   import('./components/stage/AptitudeView').then((m) => ({ default: m.AptitudeView }))
@@ -53,7 +57,7 @@ const PwaBanner = React.lazy(() =>
   import('./components/stage/PwaBanner').then((m) => ({ default: m.PwaBanner }))
 );
 
-type PageRoute = 'landing' | 'foundations' | 'dsa' | 'design-system' | 'aptitude' | 'progress';
+type PageRoute = 'landing' | 'foundations' | 'dsa' | 'code' | 'design-system' | 'aptitude' | 'progress';
 
 interface QueryParams {
   step?: number;
@@ -88,11 +92,16 @@ function parseLocationPath(pathname: string): {
   route: PageRoute;
   dsaId?: string;
   foundationChapterId?: string;
+  codeProblemId?: string;
 } {
   const clean = pathname.replace(/\/+$/, '') || '/';
   if (clean === '/foundations' || clean.startsWith('/foundations/')) {
     const slug = clean.slice('/foundations/'.length);
     return { route: 'foundations', foundationChapterId: slug || undefined };
+  }
+  if (clean === '/code' || clean.startsWith('/code/')) {
+    const slug = clean.slice('/code/'.length);
+    return { route: 'code', codeProblemId: slug || undefined };
   }
   if (clean === '/progress') {
     return { route: 'progress' };
@@ -121,6 +130,9 @@ export const App: React.FC = () => {
   const [viewMode, setViewMode] = useState<PageRoute>(initialParsed.route);
   const [selectedFoundationChapterId, setSelectedFoundationChapterId] = useState<string | undefined>(
     initialParsed.foundationChapterId
+  );
+  const [selectedCodeProblemId, setSelectedCodeProblemId] = useState<string | undefined>(
+    initialParsed.codeProblemId
   );
   const [selectedDsaId, setSelectedDsaId] = useState<string>(
     initialParsed.dsaId ?? DSA_PROBLEMS[0].id
@@ -220,6 +232,9 @@ export const App: React.FC = () => {
     if (parsed.route === 'foundations') {
       setSelectedFoundationChapterId(parsed.foundationChapterId);
     }
+    if (parsed.route === 'code') {
+      setSelectedCodeProblemId(parsed.codeProblemId);
+    }
     if (parsed.route === 'dsa' && parsed.dsaId) {
       setSelectedDsaId(parsed.dsaId);
     }
@@ -250,6 +265,9 @@ export const App: React.FC = () => {
       setViewMode(parsed.route);
       if (parsed.route === 'foundations') {
         setSelectedFoundationChapterId(parsed.foundationChapterId);
+      }
+      if (parsed.route === 'code') {
+        setSelectedCodeProblemId(parsed.codeProblemId);
       }
       if (parsed.route === 'dsa' && parsed.dsaId) {
         setSelectedDsaId(parsed.dsaId);
@@ -380,6 +398,47 @@ export const App: React.FC = () => {
     );
   }
 
+  if (viewMode === 'code') {
+    return (
+      <React.Suspense
+        fallback={
+          <div
+            style={{
+              height: '100vh',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '13px',
+              color: 'rgb(var(--mute))',
+            }}
+          >
+            Loading Code Arena (C++ / Java / Python)...
+          </div>
+        }
+      >
+        <CodingArenaView
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+          onNavigate={navigateToPath}
+          onLaunchDsa={(dsaId) => selectItem('dsa', dsaId)}
+          initialProblemId={selectedCodeProblemId}
+          solvedIds={solvedIds}
+          onMarkSolved={handleMarkSolved}
+        />
+        {searchOpen && (
+          <CommandPalette
+            open={searchOpen}
+            onClose={() => setSearchOpen(false)}
+            onSelect={selectItem}
+            onNavigate={navigateToPath}
+          />
+        )}
+        <PwaBanner />
+      </React.Suspense>
+    );
+  }
+
   if (viewMode === 'aptitude') {
     return (
       <React.Suspense
@@ -405,6 +464,7 @@ export const App: React.FC = () => {
           onNavigateHome={() => navigateToPath('/')}
           onNavigateFoundations={() => navigateToPath('/foundations')}
           onNavigateDSA={() => navigateToPath('/dsa')}
+          onNavigateCode={() => navigateToPath('/code')}
           onNavigateDesignSystem={() => navigateToPath('/design-system')}
         />
         {searchOpen && (
@@ -778,6 +838,24 @@ export const App: React.FC = () => {
             >
               <Compass size={13} style={{ color: 'rgb(var(--done-stroke))' }} />
               <span>Foundations</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigateToPath(`/code/${currentDsa.id}`)}
+              className="nav-link"
+              style={{
+                padding: '0.25rem 0.65rem',
+                fontSize: '12px',
+                borderColor: 'rgb(var(--accent2) / 0.45)',
+                background: 'rgb(var(--read-bg))',
+                color: 'rgb(var(--accent2))',
+                fontWeight: 700,
+              }}
+              title="Open this problem in the C++ / Java / Python LeetCode Arena"
+            >
+              <Terminal size={13} />
+              <span>Code (C++/Java/Py)</span>
             </button>
 
             <button

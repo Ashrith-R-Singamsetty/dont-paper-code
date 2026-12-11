@@ -29,6 +29,7 @@ import {
   ShieldAlert,
   Sparkles,
   Sun,
+  Terminal,
   TrendingUp,
   Type,
   XCircle,
@@ -95,6 +96,51 @@ const CHAPTER_ICONS: Record<FoundationIconName, LucideIcon> = {
   Network,
   Cpu,
   TrendingUp,
+};
+
+const CHAPTER_CODE_BRIDGES: Record<string, Array<{ codeId: string; label: string; tag: string }>> = {
+  'variables-memory': [{ codeId: 'fnd-swap-math', label: 'Arithmetic, Floor Division & Modulo', tag: 'Core Basics' }],
+  'operators-expressions': [{ codeId: 'fnd-swap-math', label: 'Arithmetic, Floor Division & Modulo', tag: 'Operators' }],
+  conditionals: [
+    { codeId: 'fnd-grade-ladder', label: 'Student Grade Ladder (If / Else-If)', tag: 'Branching' },
+    { codeId: 'fnd-day-switch', label: 'Weekday Switch Statement', tag: 'Switch' },
+    { codeId: 'fnd-leap-year', label: 'Leap Year Boolean Logic', tag: 'AND / OR / NOT' },
+  ],
+  loops: [
+    { codeId: 'pat-01-rect-star', label: 'Start All 22 Striver Star & Number Patterns', tag: '22 Patterns' },
+    { codeId: 'fnd-count-digits', label: 'Count Digits & Digit Sum', tag: 'Basic Maths' },
+    { codeId: 'fnd-prime-check', label: 'Check Prime & All Divisors', tag: 'Loops' },
+  ],
+  functions: [
+    { codeId: 'fnd-nth-fibonacci', label: 'Reusable Function: Nth Fibonacci', tag: 'Functions' },
+    { codeId: 'fnd-gcd-lcm', label: 'GCD & LCM Helper Function', tag: 'Basic Maths' },
+  ],
+  'error-handling': [{ codeId: 'fnd-safe-divide', label: 'Safe Division Guard (Zero Protection)', tag: 'Error Guard' }],
+  arrays: [
+    { codeId: 'fnd-second-largest', label: 'Largest & Second-Largest Distinct', tag: 'Arrays' },
+    { codeId: 'fnd-reverse-array', label: 'Reverse Array (Two-Pointer Swap)', tag: 'Arrays' },
+  ],
+  strings: [
+    { codeId: 'fnd-count-vowels', label: 'Count Vowels & Consonants', tag: 'Strings' },
+    { codeId: 'fnd-remove-dup-chars', label: 'Remove Duplicate Chars Preserving Order', tag: 'Strings' },
+  ],
+  'linked-lists': [{ codeId: 'fnd-list-length-sum', label: 'Linked List Walk: Count & Sum', tag: 'ListNode' }],
+  stacks: [{ codeId: 'fnd-stack-reverse-str', label: 'Reverse String Using a LIFO Stack', tag: 'Stack' }],
+  queues: [{ codeId: 'fnd-queue-simulate', label: 'Simulate FIFO Ticket Queue', tag: 'Queue' }],
+  'maps-sets': [{ codeId: 'fnd-most-frequent', label: 'Most Frequent Element via Hash Map', tag: 'Hashing' }],
+  'oop-classes-objects': [{ codeId: 'fnd-oop-class', label: 'OOP 1: Build Rectangle Class & Constructor', tag: 'Class / Object' }],
+  'oop-encapsulation': [{ codeId: 'fnd-oop-encapsulation', label: 'OOP 2: Build Guarded BankAccount', tag: 'Encapsulation' }],
+  'oop-inheritance': [{ codeId: 'fnd-oop-inheritance', label: 'OOP 3: Vehicle → Car & Bike Inheritance', tag: 'Inheritance' }],
+  'oop-polymorphism': [{ codeId: 'fnd-oop-polymorphism', label: 'OOP 4: Polymorphic Shape Area Dispatch', tag: 'Polymorphism' }],
+  'oop-abstraction': [{ codeId: 'fnd-oop-abstraction', label: 'OOP 5: Swappable DiscountPolicy Interface', tag: 'Abstraction' }],
+  sorting: [
+    { codeId: 'fnd-bubble-sort', label: 'Implement Bubble Sort From Scratch', tag: 'Sorting' },
+    { codeId: 'fnd-selection-sort', label: 'Implement Selection Sort From Scratch', tag: 'Sorting' },
+  ],
+  recursion: [{ codeId: 'fnd-recursion-sum-fact', label: 'Recursive Sum 1..N & Factorial N!', tag: 'Recursion' }],
+  'trees-graphs': [{ codeId: 'maximum-depth', label: 'Binary Tree Maximum Depth (DFS)', tag: 'TreeNode' }],
+  'memory-io-async': [{ codeId: 'scratchpad', label: 'Free C++ / Java / Python Scratchpad', tag: 'Sandbox' }],
+  'complexity-bridge': [{ codeId: 'binary-search', label: 'Binary Search O(log N) in Code', tag: 'Big-O' }],
 };
 
 function loadCompletedChapters(): string[] {
@@ -309,6 +355,9 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
             <button type="button" onClick={() => onNavigate('/dsa')} className="nav-link">
               DSA Patterns
             </button>
+            <button type="button" onClick={() => onNavigate('/code')} className="nav-link">
+              Code Arena
+            </button>
             <button type="button" onClick={() => onNavigate('/aptitude')} className="nav-link">
               Aptitude
             </button>
@@ -506,15 +555,25 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
                 })}
               </div>
 
-              {/* Jump to DSA card */}
-              <button
-                type="button"
-                onClick={() => onNavigate('/dsa')}
-                className="cc-btn-outline"
-                style={{ padding: '0.52rem 0.75rem', fontSize: '12px', justifyContent: 'center' }}
-              >
-                Ready for Code? Open DSA <ArrowRight size={13} />
-              </button>
+              {/* Jump to Code Arena & DSA cards */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.42rem' }}>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/code/patterns')}
+                  className="cc-btn-solid"
+                  style={{ padding: '0.5rem 0.72rem', fontSize: '11.5px', justifyContent: 'center', background: 'rgb(var(--accent2))', color: '#fff' }}
+                >
+                  <Terminal size={13} /> Code 22 Star Patterns &amp; OOP
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/dsa')}
+                  className="cc-btn-outline"
+                  style={{ padding: '0.48rem 0.72rem', fontSize: '11.5px', justifyContent: 'center' }}
+                >
+                  Ready for DSA? Open Visual DSA <ArrowRight size={13} />
+                </button>
+              </div>
             </div>
           </aside>
 
@@ -763,7 +822,70 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
               )}
             </section>
 
-            {/* 5. Bridge directly into DSA */}
+            {/* 5. Practice This Concept in Real Code (C++ / Java / Python) */}
+            {(CHAPTER_CODE_BRIDGES[activeChapter.id]?.length ?? 0) > 0 && (
+              <section style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 800, color: 'rgb(var(--accent2))', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+                    Practice This Concept in Code (C++ / Java / Python)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/code/foundations')}
+                    style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, color: 'rgb(var(--accent2))', textDecoration: 'underline' }}
+                  >
+                    Browse all 50 Foundations &amp; Pattern challenges →
+                  </button>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '0.75rem' }}>
+                  {CHAPTER_CODE_BRIDGES[activeChapter.id].map((item) => (
+                    <button
+                      key={item.codeId}
+                      type="button"
+                      onClick={() => onNavigate(`/code/${item.codeId}`)}
+                      className="ui-card curriculum-card"
+                      style={{
+                        textAlign: 'left',
+                        padding: '0.9rem 1.05rem',
+                        borderColor: 'rgb(var(--accent2) / 0.35)',
+                        background: 'rgb(var(--read-bg))',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '0.75rem',
+                      }}
+                    >
+                      <div>
+                        <span className="ui-chip" style={{ fontSize: '9.5px', fontWeight: 800, color: 'rgb(var(--accent2))', marginBottom: '0.3rem' }}>
+                          {item.tag} · C++ / Java / Python
+                        </span>
+                        <div style={{ fontFamily: 'var(--font-hand)', fontSize: '14.5px', fontWeight: 800, color: 'rgb(var(--ink))' }}>
+                          {item.label}
+                        </div>
+                      </div>
+                      <span
+                        style={{
+                          width: '30px',
+                          height: '30px',
+                          borderRadius: '7px',
+                          background: 'rgb(var(--surface))',
+                          border: '1px solid rgb(var(--accent2) / 0.4)',
+                          color: 'rgb(var(--accent2))',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <Terminal size={14} />
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* 6. Bridge directly into DSA */}
             <section style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 800, color: 'rgb(var(--mute))', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
                 Where This Appears in DSA
