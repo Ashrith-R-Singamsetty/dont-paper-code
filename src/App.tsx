@@ -125,7 +125,8 @@ export const App: React.FC = () => {
   const initialQuery = useMemo(() => parseQueryParams(window.location.search), []);
 
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    return (localStorage.getItem('dpc:theme') as 'light' | 'dark') || 'dark';
+    const saved = localStorage.getItem('fw:theme');
+    return saved === 'light' || saved === 'dark' ? saved : 'light';
   });
   const [viewMode, setViewMode] = useState<PageRoute>(initialParsed.route);
   const [selectedFoundationChapterId, setSelectedFoundationChapterId] = useState<string | undefined>(
@@ -150,7 +151,18 @@ export const App: React.FC = () => {
   const [customInputOpen, setCustomInputOpen] = useState(false);
   const [customApproach, setCustomApproach] = useState<DsaApproach | null>(null);
   const [mockInterviewActive, setMockInterviewActive] = useState(false);
-  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
+  const [studioMenuOpen, setStudioMenuOpen] = useState(false);
+  const [sidebarFilter, setSidebarFilter] = useState('');
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>(() => {
+    const activePatId =
+      (DSA_PROBLEMS.find((p) => p.id === (initialParsed.dsaId ?? DSA_PROBLEMS[0].id)) ?? DSA_PROBLEMS[0])
+        .patternId;
+    const init: Record<string, boolean> = {};
+    DSA_PATTERNS.forEach((p) => {
+      if (p.id !== activePatId) init[p.id] = true;
+    });
+    return init;
+  });
   const [hideSolutions, setHideSolutions] = useState<boolean>(() => {
     return localStorage.getItem('dpc:hideSolutions') === '1';
   });
@@ -165,7 +177,7 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('dpc:theme', theme);
+    localStorage.setItem('fw:theme', theme);
   }, [theme]);
 
   const toggleHideSolutions = () => {
@@ -249,6 +261,10 @@ export const App: React.FC = () => {
     const fullUrl = `${nextPath}${nextSearch}`;
     if (`${window.location.pathname}${window.location.search}` !== fullUrl) {
       window.history.pushState({}, '', fullUrl);
+    }
+    const targetProb = DSA_PROBLEMS.find((p) => p.id === id);
+    if (targetProb) {
+      setCollapsedGroups((prev) => ({ ...prev, [targetProb.patternId]: false }));
     }
     setSelectedDsaId(id);
     setViewMode('dsa');
@@ -374,7 +390,7 @@ export const App: React.FC = () => {
               color: 'rgb(var(--mute))',
             }}
           >
-            Loading Visual Foundations Studio...
+            Loading Fieldwork Visual Foundations...
           </div>
         }
       >
@@ -413,7 +429,7 @@ export const App: React.FC = () => {
               color: 'rgb(var(--mute))',
             }}
           >
-            Loading Code Arena (C++ / Java / Python)...
+            Loading Fieldwork Code Practice (C++ / Java / Python)...
           </div>
         }
       >
@@ -454,7 +470,7 @@ export const App: React.FC = () => {
               color: 'rgb(var(--mute))',
             }}
           >
-            Loading Aptitude Studio...
+            Loading Fieldwork Aptitude Studio...
           </div>
         }
       >
@@ -532,7 +548,7 @@ export const App: React.FC = () => {
               color: 'rgb(var(--mute))',
             }}
           >
-            Loading Progress Dashboard...
+            Loading Study Momentum...
           </div>
         }
       >
@@ -614,32 +630,44 @@ export const App: React.FC = () => {
     <div className="app-shell">
       {/* LEFT CURRICULUM SIDEBAR */}
       <aside className={`sidebar ${sidebarOpen ? '' : 'collapsed'}`}>
-        {/* Top Brand Row */}
+        {/* Unified Fieldwork Brand Row */}
         <div
           style={{
-            padding: '0.75rem 0.9rem',
+            height: '60px',
+            padding: '0 0.9rem',
+            borderBottom: '1px solid rgb(var(--ink) / 0.08)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
+            flexShrink: 0,
           }}
         >
           <button
             type="button"
             onClick={() => navigateToPath('/')}
-            style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', textAlign: 'left' }}
+            style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', textAlign: 'left' }}
           >
             <span
               style={{
+                width: '28px',
+                height: '28px',
+                borderRadius: '9px',
+                background: 'rgb(var(--accent))',
+                color: '#ffffff',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
                 fontFamily: 'var(--font-hand)',
                 fontWeight: 800,
-                fontSize: '14.5px',
-                color: 'rgb(var(--accent))',
+                fontSize: '11.5px',
+                letterSpacing: '-0.02em',
+                flexShrink: 0,
               }}
             >
-              Don&apos;t Paper
+              FW
             </span>
-            <span style={{ fontFamily: 'var(--font-hand)', fontWeight: 700, fontSize: '14.5px' }}>
-              Visual
+            <span style={{ fontFamily: 'var(--font-hand)', fontWeight: 800, fontSize: '15.5px', letterSpacing: '-0.025em' }}>
+              Fieldwork
             </span>
           </button>
           <button
@@ -652,71 +680,53 @@ export const App: React.FC = () => {
           </button>
         </div>
 
-        {/* Active Track Badge */}
-        <div style={{ padding: '0 0.75rem 0.75rem', borderBottom: '1px solid rgb(var(--ink) / 0.08)' }}>
+        {/* Calm Sidebar Filter */}
+        <div style={{ padding: '0.65rem 0.7rem', borderBottom: '1px solid rgb(var(--ink) / 0.08)' }}>
           <div
-            className="sketch-border-soft"
             style={{
-              padding: '0.5rem 0.65rem',
-              background: 'rgb(var(--paper))',
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '0.55rem',
+              gap: '0.45rem',
+              padding: '0.42rem 0.75rem',
+              borderRadius: '999px',
+              border: '1px solid rgb(var(--ink) / 0.1)',
+              background: 'rgb(var(--paper))',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
-              <Code2 size={15} style={{ color: 'rgb(var(--accent))' }} />
-              <div>
-                <div style={{ fontSize: '9.5px', color: 'rgb(var(--mute))', textTransform: 'uppercase' }}>
-                  Track
-                </div>
-                <div style={{ fontSize: '12.5px', fontWeight: 700 }}>DSA Visual</div>
-              </div>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-              <button
-                type="button"
-                onClick={() => navigateToPath('/foundations')}
-                className="ui-chip"
-                style={{
-                  padding: '3px 6px',
-                  fontSize: '10px',
-                  borderColor: 'rgb(var(--done-stroke) / 0.35)',
-                  background: 'rgb(var(--done-bg))',
-                  color: 'rgb(var(--done-stroke))',
-                  fontWeight: 700,
-                }}
-                title="Open Visual Foundations Stage"
-              >
-                Foundations
-              </button>
-              <button
-                type="button"
-                onClick={() => navigateToPath('/aptitude')}
-                className="ui-chip"
-                style={{
-                  padding: '3px 6px',
-                  fontSize: '10px',
-                  borderColor: 'rgb(var(--ink) / 0.12)',
-                  color: 'rgb(var(--sketch))',
-                  fontWeight: 600,
-                }}
-                title="Switch to Aptitude Studio"
-              >
-                Aptitude
-              </button>
-            </div>
+            <Search size={12} style={{ color: 'rgb(var(--mute))', flexShrink: 0 }} />
+            <input
+              type="text"
+              value={sidebarFilter}
+              onChange={(e) => setSidebarFilter(e.target.value)}
+              placeholder="Filter 184 stages..."
+              style={{
+                border: 'none',
+                outline: 'none',
+                background: 'transparent',
+                fontSize: '12px',
+                width: '100%',
+                color: 'rgb(var(--ink))',
+              }}
+            />
           </div>
         </div>
 
-        {/* Collapsible Section Tree */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: '0.65rem 0.6rem' }}>
+        {/* Collapsible Section Tree (Only active pattern expanded by default) */}
+        <div style={{ flex: 1, overflowY: 'auto', padding: '0.55rem 0.55rem' }}>
           {DSA_PATTERNS.map((pat) => {
-            const items = DSA_PROBLEMS.filter((p) => p.patternId === pat.id);
-            const isCollapsed = Boolean(collapsedGroups[pat.id]);
+            const q = sidebarFilter.trim().toLowerCase();
+            const allItems = DSA_PROBLEMS.filter((p) => p.patternId === pat.id);
+            const items = q
+              ? allItems.filter(
+                  (p) => p.title.toLowerCase().includes(q) || pat.title.toLowerCase().includes(q)
+                )
+              : allItems;
+            if (q && items.length === 0) return null;
+            const solvedInGroup = allItems.filter((p) => solvedIds.has(p.id)).length;
+            const isCollapsed = q ? false : Boolean(collapsedGroups[pat.id]);
+            const isActiveGroup = pat.id === currentDsa.patternId;
             return (
-              <div key={pat.id} style={{ marginBottom: '0.85rem' }}>
+              <div key={pat.id} style={{ marginBottom: '0.35rem' }}>
                 <button
                   type="button"
                   onClick={() => toggleSidebarGroup(pat.id)}
@@ -724,28 +734,38 @@ export const App: React.FC = () => {
                     width: '100%',
                     display: 'flex',
                     alignItems: 'center',
+                    justifyContent: 'space-between',
                     gap: '0.35rem',
                     fontFamily: 'var(--font-mono)',
                     fontSize: '10px',
                     fontWeight: 700,
                     textTransform: 'uppercase',
-                    letterSpacing: '0.08em',
-                    color: 'rgb(var(--mute))',
-                    padding: '0.25rem 0.35rem',
-                    marginBottom: '0.2rem',
+                    letterSpacing: '0.06em',
+                    color: isActiveGroup ? 'rgb(var(--ink))' : 'rgb(var(--mute))',
+                    padding: '0.42rem 0.45rem',
+                    borderRadius: '6px',
+                    background: isActiveGroup && isCollapsed ? 'rgb(var(--ink) / 0.05)' : 'transparent',
                   }}
                 >
-                  <ChevronDown
-                    size={11}
-                    style={{
-                      transform: isCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)',
-                      transition: 'transform 160ms ease',
-                    }}
-                  />
-                  <span>{pat.title}</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', minWidth: 0 }}>
+                    <ChevronDown
+                      size={11}
+                      style={{
+                        transform: isCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)',
+                        transition: 'transform 160ms ease',
+                        flexShrink: 0,
+                      }}
+                    />
+                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {pat.title}
+                    </span>
+                  </span>
+                  <span style={{ fontSize: '9.5px', fontWeight: 600, opacity: 0.75, flexShrink: 0 }}>
+                    {solvedInGroup}/{allItems.length}
+                  </span>
                 </button>
                 {!isCollapsed && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '2px', marginBottom: '0.4rem' }}>
                     {items.map((item) => {
                       const active = item.id === currentDsa.id;
                       return (
@@ -756,12 +776,13 @@ export const App: React.FC = () => {
                           style={{
                             width: '100%',
                             textAlign: 'left',
-                            padding: '0.42rem 0.65rem',
-                            borderRadius: '6px',
+                            padding: '0.42rem 0.68rem',
+                            borderRadius: '9px',
+                            borderLeft: `2.5px solid ${active ? 'rgb(var(--accent))' : 'transparent'}`,
                             fontSize: '12.5px',
-                            fontWeight: active ? 600 : 400,
-                            background: active ? 'rgb(var(--ink) / 0.08)' : 'transparent',
-                            color: active ? 'rgb(var(--ink))' : 'rgb(var(--mute))',
+                            fontWeight: active ? 700 : 500,
+                            background: active ? 'rgb(var(--active-bg))' : 'transparent',
+                            color: active ? 'rgb(var(--accent))' : 'rgb(var(--sketch))',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'space-between',
@@ -787,16 +808,18 @@ export const App: React.FC = () => {
 
       {/* RIGHT MAIN STAGE */}
       <div className="stage-main">
-        {/* Top Breadcrumb Bar (Matches "LLD Visual › Getting started" + right utility bar) */}
+        {/* Single-Line Zero-Wrap Top Workspace Bar */}
         <header
           style={{
             position: 'sticky',
             top: 0,
-            zIndex: 20,
-            padding: '0.55rem 1.5rem',
+            zIndex: 25,
+            height: '60px',
+            padding: '0 1.4rem',
             borderBottom: '1px solid rgb(var(--ink) / 0.08)',
-            background: 'rgb(var(--paper) / 0.92)',
-            backdropFilter: 'blur(8px)',
+            background: 'rgb(var(--surface) / 0.94)',
+            backdropFilter: 'blur(14px)',
+            WebkitBackdropFilter: 'blur(14px)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -804,12 +827,14 @@ export const App: React.FC = () => {
             flexShrink: 0,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', fontSize: '12.5px' }}>
+          {/* Left: Sidebar Toggle + Clean Single-Line Breadcrumb */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '12.5px', minWidth: 0, whiteSpace: 'nowrap' }}>
             {!sidebarOpen && (
               <button
                 type="button"
                 onClick={() => setSidebarOpen(true)}
-                className="ui-chip"
+                className="nav-icon-btn"
+                style={{ width: '28px', height: '28px' }}
                 title="Open sidebar"
               >
                 <PanelLeftOpen size={13} />
@@ -818,65 +843,137 @@ export const App: React.FC = () => {
             <button
               type="button"
               onClick={() => navigateToPath('/')}
-              style={{ color: 'rgb(var(--mute))', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+              style={{ color: 'rgb(var(--mute))', display: 'inline-flex', alignItems: 'center' }}
               title="Back to Home (/)"
             >
               <Home size={13} />
             </button>
-            <span style={{ color: 'rgb(var(--mute))' }}>/dsa</span>
-            <span style={{ color: 'rgb(var(--mute) / 0.5)' }}>›</span>
-            <span style={{ fontWeight: 600, color: 'rgb(var(--ink))' }}>{currentGroupTitle}</span>
+            <span style={{ color: 'rgb(var(--mute) / 0.5)' }}>/</span>
+            <span style={{ color: 'rgb(var(--mute))' }}>DSA</span>
+            <span style={{ color: 'rgb(var(--mute) / 0.5)' }}>/</span>
+            <span style={{ fontWeight: 600, color: 'rgb(var(--ink))', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {currentGroupTitle}
+            </span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              onClick={() => navigateToPath('/foundations')}
-              className="nav-link"
-              style={{ padding: '0.25rem 0.6rem', fontSize: '12px' }}
-              title="Learn pre-DSA programming concepts visually with zero code syntax"
-            >
-              <Compass size={13} style={{ color: 'rgb(var(--done-stroke))' }} />
-              <span>Foundations</span>
-            </button>
+          {/* Right: Studios Switcher + Direct Code + Practice Toggles + Search + Solved + Theme */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexShrink: 0 }}>
+            {/* Compact Studios Switcher Dropdown */}
+            <div style={{ position: 'relative' }}>
+              <button
+                type="button"
+                onClick={() => setStudioMenuOpen((o) => !o)}
+                className="nav-link"
+                style={{
+                  padding: '0.32rem 0.62rem',
+                  fontSize: '12px',
+                  borderColor: studioMenuOpen ? 'rgb(var(--ink) / 0.2)' : 'rgb(var(--ink) / 0.1)',
+                  background: studioMenuOpen ? 'rgb(var(--surface))' : 'transparent',
+                }}
+              >
+                <Code2 size={13} style={{ color: 'rgb(var(--accent))' }} />
+                <span>Studios</span>
+                <ChevronDown size={12} style={{ opacity: 0.7 }} />
+              </button>
+
+              {studioMenuOpen && (
+                <>
+                  <div
+                    onClick={() => setStudioMenuOpen(false)}
+                    style={{ position: 'fixed', inset: 0, zIndex: 40 }}
+                  />
+                  <div
+                    className="sketch-border"
+                    style={{
+                      position: 'absolute',
+                      top: 'calc(100% + 6px)',
+                      right: 0,
+                      width: '215px',
+                      padding: '0.4rem',
+                      background: 'rgb(var(--paper))',
+                      zIndex: 50,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '2px',
+                      boxShadow: '0 12px 32px rgba(0, 0, 0, 0.3)',
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStudioMenuOpen(false);
+                        navigateToPath('/');
+                      }}
+                      className="nav-link"
+                      style={{ width: '100%', justifyContent: 'flex-start', padding: '0.48rem 0.65rem' }}
+                    >
+                      <Home size={13} /> <span>Home</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStudioMenuOpen(false);
+                        navigateToPath('/foundations');
+                      }}
+                      className="nav-link"
+                      style={{ width: '100%', justifyContent: 'flex-start', padding: '0.48rem 0.65rem' }}
+                    >
+                      <Compass size={13} style={{ color: 'rgb(var(--done-stroke))' }} /> <span>Visual Foundations</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStudioMenuOpen(false);
+                        navigateToPath(`/code/${currentDsa.id}`);
+                      }}
+                      className="nav-link"
+                      style={{ width: '100%', justifyContent: 'flex-start', padding: '0.48rem 0.65rem' }}
+                    >
+                      <Terminal size={13} style={{ color: 'rgb(var(--accent2))' }} /> <span>Code Practice</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStudioMenuOpen(false);
+                        navigateToPath('/aptitude');
+                      }}
+                      className="nav-link"
+                      style={{ width: '100%', justifyContent: 'flex-start', padding: '0.48rem 0.65rem' }}
+                    >
+                      <Sparkles size={13} style={{ color: 'rgb(var(--accent))' }} /> <span>Aptitude</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStudioMenuOpen(false);
+                        navigateToPath('/progress');
+                      }}
+                      className="nav-link"
+                      style={{ width: '100%', justifyContent: 'flex-start', padding: '0.48rem 0.65rem' }}
+                    >
+                      <BarChart3 size={13} /> <span>Study Momentum</span>
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
 
             <button
               type="button"
               onClick={() => navigateToPath(`/code/${currentDsa.id}`)}
               className="nav-link"
               style={{
-                padding: '0.25rem 0.65rem',
+                padding: '0.32rem 0.72rem',
                 fontSize: '12px',
-                borderColor: 'rgb(var(--accent2) / 0.45)',
+                borderColor: 'rgb(var(--accent2) / 0.3)',
                 background: 'rgb(var(--read-bg))',
                 color: 'rgb(var(--accent2))',
                 fontWeight: 700,
               }}
-              title="Open this problem in the C++ / Java / Python LeetCode Arena"
+              title="Open this problem in Fieldwork Code Practice (C++ / Java / Python)"
             >
               <Terminal size={13} />
-              <span>Code (C++/Java/Py)</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigateToPath('/aptitude')}
-              className="nav-link"
-              style={{ padding: '0.25rem 0.6rem', fontSize: '12px' }}
-            >
-              <Sparkles size={13} style={{ color: 'rgb(var(--accent))' }} />
-              <span>Aptitude</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigateToPath('/progress')}
-              className="nav-link"
-              style={{ padding: '0.25rem 0.6rem', fontSize: '12px' }}
-              title="Track problem completion, playlists, and spaced repetition"
-            >
-              <BarChart3 size={13} style={{ color: 'rgb(var(--accent))' }} />
-              <span>Progress</span>
+              <span>Code</span>
             </button>
 
             <button
@@ -887,57 +984,45 @@ export const App: React.FC = () => {
               }}
               className="nav-link"
               style={{
-                padding: '0.25rem 0.6rem',
+                padding: '0.32rem 0.62rem',
                 fontSize: '12px',
                 color: mockInterviewActive ? 'rgb(var(--accent))' : undefined,
                 fontWeight: mockInterviewActive ? 700 : undefined,
                 background: mockInterviewActive ? 'rgb(var(--accent) / 0.12)' : undefined,
-                borderColor: mockInterviewActive ? 'rgb(var(--accent) / 0.45)' : undefined,
+                borderColor: mockInterviewActive ? 'rgb(var(--accent) / 0.45)' : 'transparent',
               }}
               title="Mock Interview Mode: Timer + Hidden Narration + State & Pointer Shift Predictions"
             >
               <Sparkles size={13} style={{ color: 'rgb(var(--accent))' }} />
-              <span>{mockInterviewActive ? 'Exit Interview' : 'Mock Interview'}</span>
+              <span>{mockInterviewActive ? 'Exit Mock' : 'Mock Interview'}</span>
             </button>
-
-            <div style={{ width: '1px', height: '16px', background: 'rgb(var(--ink) / 0.1)', margin: '0 2px' }} />
 
             <button
               type="button"
               onClick={toggleHideSolutions}
-              className="nav-link"
+              className="nav-icon-btn"
               style={{
-                padding: '0.25rem 0.55rem',
-                fontSize: '12px',
-                color: hideSolutions ? 'rgb(var(--accent))' : 'rgb(var(--mute))',
+                width: '30px',
+                height: '30px',
+                color: hideSolutions ? 'rgb(var(--accent))' : 'rgb(var(--sketch))',
+                borderColor: hideSolutions ? 'rgb(var(--accent) / 0.45)' : 'rgb(var(--ink) / 0.12)',
+                background: hideSolutions ? 'rgb(var(--accent) / 0.1)' : 'transparent',
               }}
-              title={hideSolutions ? 'Show solutions' : 'Hide solutions for practice'}
+              title={hideSolutions ? 'Solutions hidden (click to show)' : 'Hide solutions for practice'}
+              aria-label={hideSolutions ? 'Show solutions' : 'Hide solutions'}
             >
               {hideSolutions ? <EyeOff size={13} /> : <Eye size={13} />}
-              <span>{hideSolutions ? 'Solutions hidden' : 'Hide solutions'}</span>
             </button>
 
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
               className="nav-search-btn"
-              style={{ minWidth: 'auto', padding: '0.25rem 0.55rem', fontSize: '11.5px' }}
+              style={{ minWidth: 'auto', padding: '0.28rem 0.6rem', fontSize: '11.5px', gap: '0.45rem' }}
+              title="Search problems and patterns (Ctrl+K / ⌘K)"
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                <Search size={12} />
-                <span>Search</span>
-              </div>
+              <Search size={12} />
               <kbd style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'rgb(var(--mute))' }}>⌘K</kbd>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
-              className="nav-icon-btn"
-              style={{ width: '28px', height: '28px' }}
-              title="Toggle theme"
-            >
-              {theme === 'light' ? <Moon size={13} /> : <Sun size={13} />}
             </button>
 
             <button
@@ -945,18 +1030,28 @@ export const App: React.FC = () => {
               onClick={() => navigateToPath('/progress')}
               className="status-pill"
               style={{
-                padding: '0.2rem 0.55rem',
-                fontSize: '11px',
+                padding: '0.28rem 0.68rem',
+                fontSize: '11.5px',
                 cursor: 'pointer',
-                background: 'transparent',
-                border: '1px solid rgb(var(--ink) / 0.1)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.35rem',
+                background: 'rgb(var(--done-bg))',
+                borderColor: 'rgb(var(--done-stroke) / 0.25)',
+                color: 'rgb(var(--done-stroke))',
               }}
-              title={`${solvedIds.size} challenges solved · View progress & review queue`}
+              title={`${solvedIds.size} challenges solved · View Study Momentum & review queue`}
             >
-              <Flame size={12} style={{ color: 'rgb(var(--accent))' }} /> {solvedIds.size}
+              <Flame size={12} style={{ color: 'rgb(var(--done-stroke))' }} />
+              <span>{solvedIds.size}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+              className="nav-icon-btn"
+              style={{ width: '30px', height: '30px' }}
+              title="Toggle theme"
+              aria-label="Toggle theme"
+            >
+              {theme === 'light' ? <Moon size={13} /> : <Sun size={13} />}
             </button>
           </div>
         </header>

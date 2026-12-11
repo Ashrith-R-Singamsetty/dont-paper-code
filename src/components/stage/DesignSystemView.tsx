@@ -83,7 +83,7 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
               <Palette size={16} style={{ color: 'rgb(var(--accent))' }} />
               <span style={{ fontFamily: 'var(--font-hand)', fontWeight: 800, fontSize: '1.05rem' }}>
-                Don&apos;t Paper Code · Design System
+                Fieldwork · Design System
               </span>
               <span className="ui-chip">/design-system</span>
             </div>

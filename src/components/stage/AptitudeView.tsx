@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Clock, Moon, Sun } from 'lucide-react';
 import {
   APTITUDE_CATEGORIES,
   APTITUDE_DEMO_QUESTION,
@@ -240,38 +241,37 @@ export const AptitudeView: React.FC<AptitudeViewProps> = ({
             flexWrap: 'wrap',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1.75rem' }}>
             <button
               onClick={onNavigateHome}
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '0.55rem',
+                gap: '0.6rem',
+                fontFamily: 'var(--font-hand)',
                 fontWeight: 800,
-                fontSize: '1rem',
+                fontSize: '15px',
                 letterSpacing: '-0.02em',
               }}
             >
               <span
                 style={{
-                  width: '26px',
-                  height: '26px',
-                  borderRadius: '7px',
-                  background: 'rgb(var(--accent) / 0.16)',
-                  border: '1px solid rgb(var(--accent) / 0.45)',
-                  color: 'rgb(var(--accent))',
+                  width: '30px',
+                  height: '30px',
+                  borderRadius: '9px',
+                  background: 'rgb(var(--accent))',
+                  color: '#ffffff',
                   display: 'grid',
                   placeItems: 'center',
-                  fontFamily: 'var(--font-mono)',
+                  fontFamily: 'var(--font-hand)',
                   fontSize: '12px',
                   fontWeight: 800,
+                  letterSpacing: '-0.02em',
                 }}
               >
-                DP
+                FW
               </span>
-              <span>
-                Don&apos;t Paper <span style={{ color: 'rgb(var(--accent))' }}>Prep</span>
-              </span>
+              <span style={{ fontSize: '16.5px', letterSpacing: '-0.025em' }}>Fieldwork</span>
             </button>
 
             <nav
@@ -279,67 +279,36 @@ export const AptitudeView: React.FC<AptitudeViewProps> = ({
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '0.35rem',
+                gap: '0.25rem',
                 flexWrap: 'wrap',
               }}
             >
-              <button
-                onClick={onNavigateFoundations}
-                style={{
-                  padding: '0.38rem 0.75rem',
-                  borderRadius: '6px',
-                  fontSize: '13px',
-                  fontWeight: 600,
-                  color: 'rgb(var(--done-stroke))',
-                }}
-              >
+              <button onClick={onNavigateHome} className="nav-link">
+                Home
+              </button>
+              <button onClick={onNavigateFoundations} className="nav-link">
                 Foundations
               </button>
-              <button
-                onClick={onNavigateDSA}
-                style={{
-                  padding: '0.38rem 0.75rem',
-                  borderRadius: '6px',
-                  fontSize: '13px',
-                  fontWeight: 600,
-                  color: 'rgb(var(--sketch))',
-                }}
-              >
-                DSA Visual
+              <button onClick={onNavigateDSA} className="nav-link">
+                DSA Patterns
               </button>
-              <button
-                onClick={onNavigateCode}
-                style={{
-                  padding: '0.38rem 0.75rem',
-                  borderRadius: '6px',
-                  fontSize: '13px',
-                  fontWeight: 600,
-                  color: 'rgb(var(--accent2))',
-                }}
-              >
-                Code Arena
+              <button onClick={onNavigateCode} className="nav-link">
+                Code Practice
               </button>
-              <button
-                onClick={() => setViewMode('landing')}
-                style={{
-                  padding: '0.38rem 0.75rem',
-                  borderRadius: '6px',
-                  fontSize: '13px',
-                  fontWeight: 700,
-                  color: 'rgb(var(--accent))',
-                  background: 'rgb(var(--accent) / 0.12)',
-                }}
-              >
+              <button onClick={() => setViewMode('landing')} className="nav-link active">
                 Aptitude
               </button>
             </nav>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
             {examInProgress && viewMode !== 'exam' && (
               <button
                 onClick={() => setViewMode('exam')}
                 style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.35rem',
                   padding: '0.42rem 0.85rem',
                   borderRadius: '8px',
                   border: '1px solid rgb(var(--accent))',
@@ -350,19 +319,20 @@ export const AptitudeView: React.FC<AptitudeViewProps> = ({
                   fontFamily: 'var(--font-mono)',
                 }}
               >
-                ⏱ Resume ({formatTimer(remainingSeconds)})
+                <Clock size={13} />
+                <span>Resume ({formatTimer(remainingSeconds)})</span>
               </button>
             )}
 
             <button
               onClick={() => setViewMode(viewMode === 'history' ? 'landing' : 'history')}
               style={{
-                padding: '0.42rem 0.85rem',
-                borderRadius: '8px',
+                padding: '0.42rem 0.95rem',
+                borderRadius: '999px',
                 border: '1px solid rgb(var(--ink) / 0.14)',
                 background:
-                  viewMode === 'history' ? 'rgb(var(--ink) / 0.08)' : 'rgb(var(--surface))',
-                color: 'rgb(var(--ink))',
+                  viewMode === 'history' ? 'rgb(var(--active-bg))' : 'rgb(var(--surface))',
+                color: viewMode === 'history' ? 'rgb(var(--accent))' : 'rgb(var(--ink))',
                 fontSize: '12.5px',
                 fontWeight: 600,
               }}
@@ -373,31 +343,21 @@ export const AptitudeView: React.FC<AptitudeViewProps> = ({
             <button
               onClick={onToggleTheme}
               title="Toggle theme"
-              style={{
-                width: '34px',
-                height: '34px',
-                borderRadius: '8px',
-                border: '1px solid rgb(var(--ink) / 0.14)',
-                background: 'rgb(var(--surface))',
-                display: 'grid',
-                placeItems: 'center',
-              }}
+              aria-label="Toggle theme"
+              className="nav-icon-btn"
             >
-              {theme === 'dark' ? '☀️' : '🌙'}
+              {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
             </button>
 
             <button
               onClick={() => scrollToSection('start')}
+              className="cc-btn-solid"
               style={{
-                padding: '0.45rem 0.95rem',
-                borderRadius: '8px',
-                background: 'rgb(var(--ink))',
-                color: 'rgb(var(--paper))',
+                padding: '0.46rem 1.05rem',
                 fontSize: '13px',
-                fontWeight: 700,
               }}
             >
-              Start a mock
+              Start a drill
             </button>
           </div>
         </div>
@@ -579,7 +539,7 @@ export const AptitudeView: React.FC<AptitudeViewProps> = ({
             </div>
           )}
 
-          {/* Main Live Exam Card (Styled identically to dsa.chaicode.com/aptitude AptitudeDemo card) */}
+          {/* Main Live Exam Card */}
           {(() => {
             const q = examQuestions[currentIndex];
             const selectedOpt = userAnswers[currentIndex];
@@ -591,10 +551,10 @@ export const AptitudeView: React.FC<AptitudeViewProps> = ({
                 className="ui-card"
                 style={{
                   padding: '1.75rem',
-                  borderRadius: '16px',
-                  border: '1px solid rgb(var(--ink) / 0.14)',
+                  borderRadius: '18px',
+                  border: '1px solid rgb(var(--ink) / 0.1)',
                   background: 'rgb(var(--surface))',
-                  boxShadow: '0 30px 80px -40px rgba(0, 0, 0, 0.55)',
+                  boxShadow: '0 1px 2px rgb(var(--ink) / 0.04), 0 12px 32px -14px rgb(var(--ink) / 0.12)',
                 }}
               >
                 {/* Header: Category + Live Countdown Timer */}
@@ -1205,7 +1165,7 @@ export const AptitudeView: React.FC<AptitudeViewProps> = ({
       )}
 
       {/* =====================================================================
-          VIEW MODE: MAIN /aptitude LANDING PAGE (1:1 WITH dsa.chaicode.com/aptitude)
+          VIEW MODE: MAIN /aptitude LANDING PAGE
          ===================================================================== */}
       {viewMode === 'landing' && (
         <main style={{ flex: 1 }}>
@@ -1214,80 +1174,70 @@ export const AptitudeView: React.FC<AptitudeViewProps> = ({
             style={{
               position: 'relative',
               background:
-                'radial-gradient(65% 55% at 62% 18%, rgb(var(--accent) / 0.14), transparent 72%)',
+                'linear-gradient(180deg, rgb(var(--active-bg) / 0.55) 0%, transparent 100%)',
             }}
           >
-            {/* Subtle dot pattern */}
-            <div
-              aria-hidden="true"
-              style={{
-                position: 'absolute',
-                inset: 0,
-                pointerEvents: 'none',
-                backgroundImage:
-                  'radial-gradient(rgb(var(--ink) / 0.1) 1px, transparent 1px)',
-                backgroundSize: '22px 22px',
-                maskImage:
-                  'radial-gradient(ellipse 80% 70% at 50% 35%, #000 40%, transparent 100%)',
-                WebkitMaskImage:
-                  'radial-gradient(ellipse 80% 70% at 50% 35%, #000 40%, transparent 100%)',
-              }}
-            />
-
             <div
               style={{
                 position: 'relative',
-                maxWidth: '1240px',
+                maxWidth: '1180px',
                 margin: '0 auto',
-                padding: '4.25rem 1.5rem 4.5rem',
+                padding: '3.25rem 1.5rem 3.75rem',
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
                 alignItems: 'center',
-                gap: '3rem',
+                gap: '2.75rem',
               }}
             >
               {/* Hero Left Copy */}
               <div>
-                <p
+                <span
                   style={{
-                    fontSize: '13.5px',
-                    fontWeight: 600,
-                    color: 'rgb(var(--accent))',
-                    letterSpacing: '0.01em',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    padding: '5px 12px',
+                    borderRadius: '999px',
+                    background: 'rgb(var(--done-bg))',
+                    color: 'rgb(var(--done-stroke))',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '11px',
+                    fontWeight: 700,
+                    letterSpacing: '0.06em',
+                    textTransform: 'uppercase',
                   }}
                 >
-                  Aptitude practice
-                </p>
+                  Timed Exam Practice
+                </span>
                 <h1
                   style={{
                     marginTop: '1rem',
-                    fontSize: 'clamp(2.5rem, 5.2vw, 4.1rem)',
+                    fontFamily: 'var(--font-hand)',
+                    fontSize: 'clamp(2.05rem, 3.6vw, 2.85rem)',
                     fontWeight: 800,
-                    lineHeight: 1.06,
-                    letterSpacing: '-0.035em',
+                    lineHeight: 1.1,
+                    letterSpacing: '-0.03em',
                     color: 'rgb(var(--ink))',
                   }}
                 >
-                  Sit the paper{' '}
-                  <span style={{ color: 'rgb(var(--accent))' }}>before it sits you</span>.
+                  Build speed and calm{' '}
+                  <span style={{ color: 'rgb(var(--accent))' }}>under real exam clocks</span>.
                 </h1>
                 <p
                   style={{
-                    marginTop: '1.5rem',
-                    maxWidth: '36rem',
-                    fontSize: '1.08rem',
-                    lineHeight: 1.68,
+                    marginTop: '1.25rem',
+                    maxWidth: '35rem',
+                    fontSize: '1.02rem',
+                    lineHeight: 1.62,
                     color: 'rgb(var(--sketch))',
                   }}
                 >
-                  Timed mock tests across the categories placement rounds actually test. Fifteen
-                  minutes or thirty, one category or a random mix, and every question comes back
-                  afterwards with the correct answer and the working behind it.
+                  Practice 15-minute or 30-minute placement drills across quantitative math, logic,
+                  verbal, and data interpretation, with step-by-step worked answers on every question.
                 </p>
 
                 <div
                   style={{
-                    marginTop: '2rem',
+                    marginTop: '1.85rem',
                     display: 'flex',
                     flexWrap: 'wrap',
                     alignItems: 'center',
@@ -1296,19 +1246,13 @@ export const AptitudeView: React.FC<AptitudeViewProps> = ({
                 >
                   <button
                     onClick={() => scrollToSection('start')}
+                    className="cc-btn-solid"
                     style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.55rem',
-                      padding: '0.8rem 1.4rem',
-                      borderRadius: '10px',
-                      background: 'rgb(var(--ink))',
-                      color: 'rgb(var(--paper))',
+                      padding: '0.78rem 1.45rem',
                       fontSize: '14.5px',
-                      fontWeight: 700,
                     }}
                   >
-                    Start a mock
+                    Start a timed drill
                     <svg
                       width="15"
                       height="15"
@@ -1326,32 +1270,27 @@ export const AptitudeView: React.FC<AptitudeViewProps> = ({
 
                   <button
                     onClick={() => scrollToSection('categories')}
+                    className="cc-btn-outline"
                     style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      padding: '0.8rem 1.35rem',
-                      borderRadius: '10px',
-                      border: '1px solid rgb(var(--ink) / 0.16)',
-                      background: 'rgb(var(--surface) / 0.6)',
-                      color: 'rgb(var(--ink))',
+                      padding: '0.78rem 1.35rem',
                       fontSize: '14.5px',
-                      fontWeight: 600,
                     }}
                   >
-                    See the categories
+                    Browse categories
                   </button>
                 </div>
 
-                <p style={{ marginTop: '1.25rem', fontSize: '13px', color: 'rgb(var(--mute))' }}>
+                <p style={{ marginTop: '1.15rem', fontSize: '13px', color: 'rgb(var(--mute))' }}>
                   <button
                     onClick={() => setViewMode('history')}
                     style={{
-                      color: 'rgb(var(--mute))',
+                      color: 'rgb(var(--accent))',
                       fontSize: '13px',
+                      fontWeight: 600,
                       textDecoration: 'none',
                     }}
                   >
-                    Your past attempts
+                    Review past attempts ({pastAttempts.length}) →
                   </button>
                 </p>
               </div>
@@ -1364,10 +1303,10 @@ export const AptitudeView: React.FC<AptitudeViewProps> = ({
                     width: '100%',
                     maxWidth: '30rem',
                     padding: '1.5rem',
-                    borderRadius: '16px',
+                    borderRadius: '18px',
                     background: 'rgb(var(--surface))',
-                    border: '1px solid rgb(var(--ink) / 0.13)',
-                    boxShadow: '0 30px 80px -40px rgba(0, 0, 0, 0.6)',
+                    border: '1px solid rgb(var(--ink) / 0.1)',
+                    boxShadow: '0 1px 2px rgb(var(--ink) / 0.04), 0 14px 32px -14px rgb(var(--ink) / 0.14)',
                     userSelect: 'none',
                   }}
                 >
@@ -1640,10 +1579,10 @@ export const AptitudeView: React.FC<AptitudeViewProps> = ({
                 className="ui-card"
                 style={{
                   padding: '1.75rem',
-                  borderRadius: '16px',
+                  borderRadius: '18px',
                   background: 'rgb(var(--surface))',
-                  border: '1px solid rgb(var(--ink) / 0.13)',
-                  boxShadow: '0 30px 80px -40px rgba(0, 0, 0, 0.45)',
+                  border: '1px solid rgb(var(--ink) / 0.1)',
+                  boxShadow: '0 1px 2px rgb(var(--ink) / 0.04), 0 12px 28px -12px rgb(var(--ink) / 0.1)',
                 }}
               >
                 <p style={{ fontSize: '1.15rem', fontWeight: 700, color: 'rgb(var(--ink))' }}>
@@ -1765,16 +1704,13 @@ export const AptitudeView: React.FC<AptitudeViewProps> = ({
                   <button
                     type="button"
                     onClick={() => handleStartMock()}
+                    className="cc-btn-solid"
                     style={{
-                      padding: '0.68rem 1.35rem',
-                      borderRadius: '9px',
-                      background: 'rgb(var(--ink))',
-                      color: 'rgb(var(--paper))',
+                      padding: '0.7rem 1.45rem',
                       fontSize: '14px',
-                      fontWeight: 700,
                     }}
                   >
-                    Start {selectedMinutes}-minute mock
+                    Start {selectedMinutes}-minute drill
                   </button>
                   <span style={{ fontSize: '13px', color: 'rgb(var(--mute))' }}>
                     {activeDurationObj.questions} questions · no negative marking
@@ -2220,70 +2156,58 @@ export const AptitudeView: React.FC<AptitudeViewProps> = ({
                 style={{
                   position: 'relative',
                   overflow: 'hidden',
-                  borderRadius: '24px',
-                  border: '1px solid rgb(var(--ink) / 0.16)',
-                  padding: '4rem 1.5rem',
+                  borderRadius: '20px',
+                  border: '1px solid rgb(var(--ink) / 0.1)',
+                  padding: '3.5rem 1.5rem',
                   textAlign: 'center',
-                  background:
-                    'radial-gradient(60% 70% at 50% 0%, rgb(var(--accent) / 0.14), rgb(var(--surface)))',
+                  background: 'rgb(var(--surface))',
+                  boxShadow: '0 1px 2px rgb(var(--ink) / 0.04), 0 12px 32px -14px rgb(var(--ink) / 0.1)',
                 }}
               >
-                <svg
-                  width="80"
-                  height="40"
-                  viewBox="0 0 80 40"
-                  style={{ margin: '0 auto', color: 'rgb(var(--mute))' }}
-                  aria-hidden="true"
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    padding: '5px 12px',
+                    borderRadius: '999px',
+                    background: 'rgb(var(--active-bg))',
+                    color: 'rgb(var(--accent))',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '11px',
+                    fontWeight: 700,
+                    letterSpacing: '0.06em',
+                    textTransform: 'uppercase',
+                  }}
                 >
-                  <path
-                    d="M22 38c-6-6 6-10 0-16s6-10 0-16"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M40 38c-6-6 6-10 0-16s6-10 0-16"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M58 38c-6-6 6-10 0-16s6-10 0-16"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                </svg>
+                  Daily Placement Drill
+                </span>
 
                 <h2
                   style={{
                     marginTop: '1rem',
-                    fontSize: 'clamp(1.85rem, 3.2vw, 2.65rem)',
+                    fontFamily: 'var(--font-hand)',
+                    fontSize: 'clamp(1.85rem, 3.2vw, 2.5rem)',
                     fontWeight: 800,
                     letterSpacing: '-0.03em',
                   }}
                 >
-                  Sit one paper today.
+                  Take one timed drill today.
                 </h2>
                 <p
                   style={{
                     maxWidth: '34rem',
                     margin: '0.85rem auto 0',
-                    fontSize: '1.04rem',
+                    fontSize: '1.02rem',
                     lineHeight: 1.65,
                     color: 'rgb(var(--sketch))',
                   }}
                 >
-                  15 minutes is enough to find out where you stand. The review afterwards tells you
-                  what to work on next.
+                  Fifteen minutes is enough to benchmark your speed. Every finished drill opens a
+                  worked breakdown so you know what to tighten next.
                 </p>
 
                 <div
                   style={{
-                    marginTop: '2rem',
+                    marginTop: '1.85rem',
                     display: 'flex',
                     flexWrap: 'wrap',
                     alignItems: 'center',
@@ -2293,19 +2217,13 @@ export const AptitudeView: React.FC<AptitudeViewProps> = ({
                 >
                   <button
                     onClick={() => scrollToSection('start')}
+                    className="cc-btn-solid"
                     style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.5rem',
-                      padding: '0.8rem 1.45rem',
-                      borderRadius: '10px',
-                      background: 'rgb(var(--ink))',
-                      color: 'rgb(var(--paper))',
+                      padding: '0.78rem 1.5rem',
                       fontSize: '14.5px',
-                      fontWeight: 700,
                     }}
                   >
-                    Start a mock
+                    Start a timed drill
                     <svg
                       width="15"
                       height="15"
@@ -2323,17 +2241,13 @@ export const AptitudeView: React.FC<AptitudeViewProps> = ({
 
                   <button
                     onClick={() => setViewMode('history')}
+                    className="cc-btn-outline"
                     style={{
-                      padding: '0.8rem 1.35rem',
-                      borderRadius: '10px',
-                      border: '1px solid rgb(var(--ink) / 0.16)',
-                      background: 'rgb(var(--surface))',
-                      color: 'rgb(var(--ink))',
+                      padding: '0.78rem 1.35rem',
                       fontSize: '14.5px',
-                      fontWeight: 600,
                     }}
                   >
-                    Your past attempts
+                    Past attempts
                   </button>
                 </div>
               </div>

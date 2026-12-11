@@ -315,7 +315,7 @@ export const MockInterviewOverlay: React.FC<MockInterviewOverlayProps> = ({
               gap: '0.35rem',
             }}
           >
-            <Flame size={13} style={{ color: stats.streak > 0 ? '#ff5722' : 'rgb(var(--mute))' }} />
+            <Flame size={13} style={{ color: stats.streak > 0 ? 'rgb(var(--accent))' : 'rgb(var(--mute))' }} />
             <span>Streak: {stats.streak}</span>
           </div>
 

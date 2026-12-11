@@ -1,13 +1,13 @@
 {
-  "name": "Don't Paper Code — Visual Foundations, DSA & Aptitude Studio",
-  "short_name": "Don't Paper Code",
-  "description": "Interactive visual learning studio for Programming Foundations, DSA Patterns, and Aptitude. Offline-ready for flights and mobile study.",
+  "name": "Fieldwork — Visual Foundations, DSA Patterns, Code Practice & Aptitude",
+  "short_name": "Fieldwork",
+  "description": "Guided interactive studio for language-free Visual Foundations, 184 DSA pattern stages, 80 C++/Java/Python drills, and timed Aptitude practice.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0d0f12",
-  "theme_color": "#ff5722",
+  "background_color": "#f5f7fb",
+  "theme_color": "#2563eb",
   "categories": ["education", "developer tools", "productivity"],
   "icons": [
     {

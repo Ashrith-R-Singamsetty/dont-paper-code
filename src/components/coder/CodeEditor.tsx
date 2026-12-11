@@ -39,23 +39,23 @@ function getLangExtension(language: CodeLanguage) {
 }
 
 const lightHighlight = HighlightStyle.define([
-  { tag: [tags.keyword, tags.controlKeyword, tags.operatorKeyword], color: '#9a3412', fontWeight: '700' },
-  { tag: [tags.typeName, tags.className, tags.namespace], color: '#1d4ed8', fontWeight: '600' },
-  { tag: [tags.function(tags.variableName), tags.function(tags.propertyName)], color: '#0f766e', fontWeight: '600' },
-  { tag: [tags.string, tags.special(tags.string)], color: '#15803d' },
-  { tag: [tags.number, tags.bool, tags.null], color: '#b45309' },
-  { tag: [tags.comment, tags.lineComment, tags.blockComment], color: '#737373', fontStyle: 'italic' },
-  { tag: [tags.operator, tags.punctuation], color: '#404040' },
+  { tag: [tags.keyword, tags.controlKeyword, tags.operatorKeyword], color: '#2563eb', fontWeight: '700' },
+  { tag: [tags.typeName, tags.className, tags.namespace], color: '#7c3aed', fontWeight: '600' },
+  { tag: [tags.function(tags.variableName), tags.function(tags.propertyName)], color: '#0d9488', fontWeight: '600' },
+  { tag: [tags.string, tags.special(tags.string)], color: '#059669' },
+  { tag: [tags.number, tags.bool, tags.null], color: '#d97706' },
+  { tag: [tags.comment, tags.lineComment, tags.blockComment], color: '#64748b', fontStyle: 'italic' },
+  { tag: [tags.operator, tags.punctuation], color: '#334155' },
 ]);
 
 const darkHighlight = HighlightStyle.define([
-  { tag: [tags.keyword, tags.controlKeyword, tags.operatorKeyword], color: '#fb923c', fontWeight: '700' },
-  { tag: [tags.typeName, tags.className, tags.namespace], color: '#60a5fa', fontWeight: '600' },
-  { tag: [tags.function(tags.variableName), tags.function(tags.propertyName)], color: '#34d399', fontWeight: '600' },
-  { tag: [tags.string, tags.special(tags.string)], color: '#86efac' },
-  { tag: [tags.number, tags.bool, tags.null], color: '#fbbf24' },
-  { tag: [tags.comment, tags.lineComment, tags.blockComment], color: '#8a8a8a', fontStyle: 'italic' },
-  { tag: [tags.operator, tags.punctuation], color: '#d4d4d4' },
+  { tag: [tags.keyword, tags.controlKeyword, tags.operatorKeyword], color: '#60a5fa', fontWeight: '700' },
+  { tag: [tags.typeName, tags.className, tags.namespace], color: '#c4b5fd', fontWeight: '600' },
+  { tag: [tags.function(tags.variableName), tags.function(tags.propertyName)], color: '#2dd4bf', fontWeight: '600' },
+  { tag: [tags.string, tags.special(tags.string)], color: '#6ee7b7' },
+  { tag: [tags.number, tags.bool, tags.null], color: '#fcd34d' },
+  { tag: [tags.comment, tags.lineComment, tags.blockComment], color: '#64748b', fontStyle: 'italic' },
+  { tag: [tags.operator, tags.punctuation], color: '#cbd5e1' },
 ]);
 
 function buildThemeExtension(theme: 'light' | 'dark', fontSize: number) {
@@ -86,10 +86,10 @@ function buildThemeExtension(theme: 'light' | 'dark', fontSize: number) {
           minWidth: '42px',
         },
         '.cm-activeLine': {
-          backgroundColor: isDark ? 'rgba(255, 255, 255, 0.045)' : 'rgba(133, 77, 14, 0.055)',
+          backgroundColor: isDark ? 'rgba(59, 130, 246, 0.08)' : 'rgba(37, 99, 235, 0.05)',
         },
         '.cm-activeLineGutter': {
-          backgroundColor: isDark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(133, 77, 14, 0.09)',
+          backgroundColor: isDark ? 'rgba(59, 130, 246, 0.14)' : 'rgba(37, 99, 235, 0.08)',
           color: 'rgb(var(--ink))',
           fontWeight: '700',
         },
@@ -98,7 +98,7 @@ function buildThemeExtension(theme: 'light' | 'dark', fontSize: number) {
           borderLeftWidth: '2px',
         },
         '&.cm-focused .cm-selectionBackground, ::selection': {
-          backgroundColor: isDark ? 'rgba(234, 88, 12, 0.28)' : 'rgba(46, 109, 180, 0.2)',
+          backgroundColor: isDark ? 'rgba(59, 130, 246, 0.28)' : 'rgba(37, 99, 235, 0.18)',
         },
         '&.cm-focused': {
           outline: 'none',

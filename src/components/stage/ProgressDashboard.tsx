@@ -1,9 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
-  ArrowLeft,
   ArrowRight,
   Award,
-  BarChart3,
   Calendar,
   CheckCircle2,
   Clock,
@@ -14,9 +12,7 @@ import {
   Moon,
   Play,
   RotateCcw,
-  Sparkles,
   Sun,
-  Terminal,
   Trophy,
   Upload,
 } from 'lucide-react';
@@ -186,7 +182,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `dont-paper-code-progress-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `fieldwork-progress-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
     showToast('Progress backup downloaded successfully!');
@@ -227,9 +223,9 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
           top: 0,
           zIndex: 30,
           borderBottom: '1px solid rgb(var(--ink) / 0.08)',
-          background: 'rgb(var(--paper) / 0.88)',
-          backdropFilter: 'blur(12px)',
-          WebkitBackdropFilter: 'blur(12px)',
+          background: 'rgb(var(--surface) / 0.92)',
+          backdropFilter: 'blur(14px)',
+          WebkitBackdropFilter: 'blur(14px)',
         }}
       >
         <div
@@ -244,72 +240,99 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
             gap: '1.25rem',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
             <button
               type="button"
               onClick={() => onNavigate('/')}
-              className="nav-link"
-              style={{ padding: '0.35rem 0.65rem' }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem', textAlign: 'left' }}
             >
-              <ArrowLeft size={14} />
-              <span>Home</span>
-            </button>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-              <BarChart3 size={16} style={{ color: 'rgb(var(--accent))' }} />
-              <h1 style={{ fontFamily: 'var(--font-hand)', fontWeight: 800, fontSize: '1.1rem' }}>
-                Candidate Progress &amp; Recall
-              </h1>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-            <button
-              type="button"
-              onClick={() => onNavigate('/foundations')}
-              className="nav-link"
-            >
-              <Compass size={14} style={{ color: 'rgb(var(--done-stroke))' }} />
-              <span>Foundations</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('/dsa')}
-              className="nav-link"
-            >
-              <Code2 size={14} style={{ color: 'rgb(var(--accent))' }} />
-              <span>DSA Stages</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('/code')}
-              className="nav-link"
-            >
-              <Terminal size={14} style={{ color: 'rgb(var(--accent2))' }} />
-              <span>Code Arena</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('/aptitude')}
-              className="nav-link"
-            >
-              <Sparkles size={14} style={{ color: 'rgb(var(--accent))' }} />
-              <span>Aptitude</span>
+              <span
+                style={{
+                  width: '30px',
+                  height: '30px',
+                  borderRadius: '9px',
+                  background: 'rgb(var(--accent))',
+                  color: '#ffffff',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontFamily: 'var(--font-hand)',
+                  fontWeight: 800,
+                  fontSize: '12px',
+                  letterSpacing: '-0.02em',
+                }}
+              >
+                FW
+              </span>
+              <span style={{ fontFamily: 'var(--font-hand)', fontWeight: 800, fontSize: '16.5px', letterSpacing: '-0.025em' }}>
+                Fieldwork
+              </span>
             </button>
 
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              className="nav-icon-btn"
-              title="Toggle theme"
-            >
-              {theme === 'light' ? <Moon size={14} /> : <Sun size={14} />}
-            </button>
+            <nav style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+              <button type="button" onClick={() => onNavigate('/')} className="nav-link">
+                Home
+              </button>
+              <button type="button" onClick={() => onNavigate('/foundations')} className="nav-link">
+                Foundations
+              </button>
+              <button type="button" onClick={() => onNavigate('/dsa')} className="nav-link">
+                DSA Patterns
+              </button>
+              <button type="button" onClick={() => onNavigate('/code')} className="nav-link">
+                Code Practice
+              </button>
+              <button type="button" onClick={() => onNavigate('/aptitude')} className="nav-link">
+                Aptitude
+              </button>
+              <button type="button" onClick={() => onNavigate('/progress')} className="nav-link active">
+                Progress
+              </button>
+            </nav>
           </div>
+
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            className="nav-icon-btn"
+            title="Toggle theme"
+            aria-label="Toggle theme"
+          >
+            {theme === 'light' ? <Moon size={14} /> : <Sun size={14} />}
+          </button>
         </div>
       </header>
 
       {/* Main Container */}
-      <main style={{ maxWidth: '1220px', width: '100%', margin: '0 auto', padding: '2rem 1.5rem 3.5rem' }}>
+      <main style={{ maxWidth: '1220px', width: '100%', margin: '0 auto', padding: '1.85rem 1.5rem 3.5rem' }}>
+        <div style={{ marginBottom: '1.6rem' }}>
+          <div
+            style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: '11px',
+              fontWeight: 700,
+              letterSpacing: '0.07em',
+              color: 'rgb(var(--done-stroke))',
+              textTransform: 'uppercase',
+            }}
+          >
+            Study Momentum · Spaced Recall
+          </div>
+          <h1
+            style={{
+              fontFamily: 'var(--font-hand)',
+              fontSize: 'clamp(1.65rem, 2.5vw, 2.05rem)',
+              fontWeight: 800,
+              letterSpacing: '-0.025em',
+              marginTop: '0.3rem',
+            }}
+          >
+            Your Study Momentum
+          </h1>
+          <p style={{ fontSize: '14px', color: 'rgb(var(--sketch))', marginTop: '0.25rem' }}>
+            Track labs explored, patterns completed, and problems scheduled for spaced recall.
+          </p>
+        </div>
         {/* Toast Feedback */}
         {toastMessage && (
           <div
@@ -419,7 +442,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
           <div className="sketch-border-soft" style={{ background: 'rgb(var(--surface))', padding: '1.25rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
               <span style={{ fontSize: '12.5px', color: 'rgb(var(--mute))', fontWeight: 600 }}>SPACED RECALL QUEUE</span>
-              <Clock size={16} style={{ color: dueToday.length > 0 ? '#ef4444' : 'rgb(var(--done-stroke))' }} />
+              <Clock size={16} style={{ color: dueToday.length > 0 ? 'rgb(var(--dead-stroke))' : 'rgb(var(--done-stroke))' }} />
             </div>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.45rem', marginBottom: '0.75rem' }}>
               <span style={{ fontFamily: 'var(--font-hand)', fontSize: '2.2rem', fontWeight: 800 }}>
@@ -435,40 +458,30 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
           </div>
         </div>
 
-        {/* Dashboard Tabs & Backup Controls Row */}
+        {/* Underlined Dashboard Tabs & Backup Controls Row */}
         <div
           style={{
             display: 'flex',
             flexWrap: 'wrap',
-            alignItems: 'center',
+            alignItems: 'flex-end',
             justifyContent: 'space-between',
             gap: '1rem',
             marginBottom: '1.5rem',
-            paddingBottom: '0.75rem',
-            borderBottom: '1px solid rgb(var(--ink) / 0.08)',
+            borderBottom: '1px solid rgb(var(--ink) / 0.12)',
           }}
         >
-          {/* Tab Switcher */}
-          <div
-            style={{
-              display: 'inline-flex',
-              padding: '3px',
-              background: 'rgb(var(--surface-alt))',
-              border: '1px solid rgb(var(--ink) / 0.1)',
-              borderRadius: '9px',
-            }}
-          >
+          {/* Underlined Tab Switcher */}
+          <div style={{ display: 'flex', gap: '1.5rem' }}>
             <button
               type="button"
               onClick={() => setActiveTab('overview')}
               style={{
-                padding: '0.42rem 0.9rem',
-                fontSize: '13px',
-                fontWeight: activeTab === 'overview' ? 700 : 500,
-                borderRadius: '7px',
-                background: activeTab === 'overview' ? 'rgb(var(--surface))' : 'transparent',
+                padding: '0.6rem 0.1rem 0.72rem',
+                fontSize: '13.5px',
+                fontWeight: 700,
                 color: activeTab === 'overview' ? 'rgb(var(--ink))' : 'rgb(var(--mute))',
-                border: activeTab === 'overview' ? '1px solid rgb(var(--ink) / 0.12)' : '1px solid transparent',
+                borderBottom: `2px solid ${activeTab === 'overview' ? 'rgb(var(--accent))' : 'transparent'}`,
+                marginBottom: '-1px',
                 cursor: 'pointer',
               }}
             >
@@ -478,13 +491,12 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
               type="button"
               onClick={() => setActiveTab('spaced-repetition')}
               style={{
-                padding: '0.42rem 0.9rem',
-                fontSize: '13px',
-                fontWeight: activeTab === 'spaced-repetition' ? 700 : 500,
-                borderRadius: '7px',
-                background: activeTab === 'spaced-repetition' ? 'rgb(var(--surface))' : 'transparent',
+                padding: '0.6rem 0.1rem 0.72rem',
+                fontSize: '13.5px',
+                fontWeight: 700,
                 color: activeTab === 'spaced-repetition' ? 'rgb(var(--ink))' : 'rgb(var(--mute))',
-                border: activeTab === 'spaced-repetition' ? '1px solid rgb(var(--ink) / 0.12)' : '1px solid transparent',
+                borderBottom: `2px solid ${activeTab === 'spaced-repetition' ? 'rgb(var(--accent))' : 'transparent'}`,
+                marginBottom: '-1px',
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -495,9 +507,9 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
               {dueToday.length > 0 && (
                 <span
                   style={{
-                    padding: '1px 5px',
+                    padding: '1px 6px',
                     borderRadius: '999px',
-                    background: '#ef4444',
+                    background: 'rgb(var(--dead-stroke))',
                     color: '#fff',
                     fontSize: '10px',
                     fontWeight: 800,
@@ -511,13 +523,12 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
               type="button"
               onClick={() => setActiveTab('playlists')}
               style={{
-                padding: '0.42rem 0.9rem',
-                fontSize: '13px',
-                fontWeight: activeTab === 'playlists' ? 700 : 500,
-                borderRadius: '7px',
-                background: activeTab === 'playlists' ? 'rgb(var(--surface))' : 'transparent',
+                padding: '0.6rem 0.1rem 0.72rem',
+                fontSize: '13.5px',
+                fontWeight: 700,
                 color: activeTab === 'playlists' ? 'rgb(var(--ink))' : 'rgb(var(--mute))',
-                border: activeTab === 'playlists' ? '1px solid rgb(var(--ink) / 0.12)' : '1px solid transparent',
+                borderBottom: `2px solid ${activeTab === 'playlists' ? 'rgb(var(--accent))' : 'transparent'}`,
+                marginBottom: '-1px',
                 cursor: 'pointer',
               }}
             >
@@ -526,7 +537,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
           </div>
 
           {/* Backup & Restore Controls */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', paddingBottom: '0.5rem' }}>
             <button
               type="button"
               onClick={handleExportBackup}
@@ -592,21 +603,36 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
                 const percent = problems.length > 0 ? Math.round((solvedCount / problems.length) * 100) : 0;
 
                 return (
-                  <div
+                  <button
                     key={pat.id}
+                    type="button"
+                    onClick={() => onLaunchWorkspace('dsa', problems[0].id)}
                     className="sketch-border-soft curriculum-card"
-                    style={{ background: 'rgb(var(--surface))', padding: '0.9rem 1rem' }}
+                    style={{
+                      background: 'rgb(var(--surface))',
+                      padding: '0.95rem 1.05rem',
+                      textAlign: 'left',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.55rem',
+                    }}
                   >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'rgb(var(--accent))', fontWeight: 700 }}>
-                        {pat.number} · {pat.title}
-                      </span>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 600 }}>
-                        {solvedCount}/{problems.length}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0 }}>
+                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'rgb(var(--accent))', fontWeight: 700 }}>
+                          {pat.number}
+                        </span>
+                        <span style={{ fontFamily: 'var(--font-hand)', fontSize: '14.5px', fontWeight: 700, color: 'rgb(var(--ink))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {pat.title}
+                        </span>
+                      </div>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'rgb(var(--mute))', flexShrink: 0 }}>
+                        <span>{solvedCount}/{problems.length}</span>
+                        <ArrowRight size={12} />
                       </span>
                     </div>
 
-                    <div style={{ height: '4px', background: 'rgb(var(--ink) / 0.08)', borderRadius: '999px', overflow: 'hidden', marginBottom: '0.75rem' }}>
+                    <div style={{ height: '4px', background: 'rgb(var(--ink) / 0.08)', borderRadius: '999px', overflow: 'hidden' }}>
                       <div
                         style={{
                           width: `${percent}%`,
@@ -615,27 +641,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
                         }}
                       />
                     </div>
-
-                    <button
-                      type="button"
-                      onClick={() => onLaunchWorkspace('dsa', problems[0].id)}
-                      style={{
-                        fontSize: '11.5px',
-                        fontWeight: 600,
-                        color: 'rgb(var(--accent))',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.35rem',
-                        cursor: 'pointer',
-                        background: 'none',
-                        border: 'none',
-                        padding: 0,
-                      }}
-                    >
-                      <span>Jump to stage</span>
-                      <ArrowRight size={12} />
-                    </button>
-                  </div>
+                  </button>
                 );
               })}
             </div>

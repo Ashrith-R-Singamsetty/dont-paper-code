@@ -56,11 +56,13 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, o
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="sketch-border"
         style={{
           width: '100%',
           maxWidth: '580px',
-          background: 'rgb(var(--paper))',
+          background: 'rgb(var(--surface))',
+          border: '1px solid rgb(var(--ink) / 0.12)',
+          borderRadius: '18px',
+          boxShadow: '0 20px 48px -12px rgb(var(--ink) / 0.25)',
           overflow: 'hidden',
         }}
       >
@@ -80,7 +82,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, o
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search Foundations chapters, DSA problems, or companies..."
+            placeholder="Search Fieldwork labs, DSA patterns, code drills, or companies..."
             style={{
               flex: 1,
               border: 'none',
@@ -121,10 +123,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, o
                   <Terminal size={15} style={{ color: 'rgb(var(--accent2))' }} />
                   <div>
                     <div style={{ fontWeight: 700, fontSize: '13px', color: 'rgb(var(--ink))' }}>
-                      Open LeetCode Code Arena (C++ / Java / Python)
+                      Open Fieldwork Code Practice (C++ / Java / Python)
                     </div>
-                    <div style={{ fontSize: '11px', color: 'rgb(var(--sketch))' }}>
-                      50 Foundations &amp; 22 Star Patterns + 30 DSA Challenges + Scratchpad
+                    <div style={{ fontSize: '11.5px', color: 'rgb(var(--sketch))' }}>
+                      50 Foundations &amp; 22 Star Patterns + 30 DSA Drills + Scratchpad
                     </div>
                   </div>
                 </div>
@@ -153,10 +155,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, o
                   <Terminal size={14} style={{ color: 'rgb(var(--done-stroke))' }} />
                   <div>
                     <div style={{ fontWeight: 700, fontSize: '12.5px', color: 'rgb(var(--ink))' }}>
-                      ★ Striver 22 Star &amp; Number Patterns + Complete OOP Arena
+                      22 Star &amp; Number Patterns + Complete OOP Practice
                     </div>
-                    <div style={{ fontSize: '11px', color: 'rgb(var(--sketch))' }}>
-                      Logic building loops, conditionals, classes, encapsulation, inheritance &amp; polymorphism
+                    <div style={{ fontSize: '11.5px', color: 'rgb(var(--sketch))' }}>
+                      Nested loop drills, conditionals, classes, encapsulation, inheritance &amp; polymorphism
                     </div>
                   </div>
                 </div>

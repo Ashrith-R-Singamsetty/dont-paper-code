@@ -179,16 +179,16 @@ export const PracticePanel: React.FC<PracticePanelProps> = ({
               fontWeight: 700,
             }}
           >
-            {practiceOpen ? "Don't Paper Code · Practice" : approachLabel}
+            {practiceOpen ? 'Fieldwork · Pseudocode Practice' : approachLabel}
           </span>
           {complexityBadge && !practiceOpen && (
-            <span className="ui-chip" style={{ color: 'rgb(var(--accent))', fontWeight: 700 }}>
+            <span className="ui-chip" style={{ color: 'rgb(var(--accent))', fontWeight: 700, fontSize: '10px', padding: '0.16rem 0.48rem', whiteSpace: 'nowrap' }}>
               {complexityBadge}
             </span>
           )}
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexShrink: 0 }}>
           {isSolved && (
             <span
               className="ui-chip"
@@ -197,9 +197,12 @@ export const PracticePanel: React.FC<PracticePanelProps> = ({
                 background: 'rgb(var(--done-bg))',
                 color: 'rgb(var(--done-stroke))',
                 fontWeight: 700,
+                fontSize: '10.5px',
+                padding: '0.2rem 0.5rem',
+                whiteSpace: 'nowrap',
               }}
             >
-              <CheckCircle2 size={12} /> Solved
+              <CheckCircle2 size={11} /> Solved
             </span>
           )}
           <button
@@ -207,15 +210,17 @@ export const PracticePanel: React.FC<PracticePanelProps> = ({
             onClick={() => setPracticeOpen((v) => !v)}
             className="ui-chip"
             style={{
-              padding: '0.28rem 0.65rem',
-              borderColor: practiceOpen ? 'rgb(var(--ink))' : 'rgb(var(--accent) / 0.55)',
-              background: practiceOpen ? 'rgb(var(--ink))' : 'rgb(var(--accent) / 0.12)',
+              padding: '0.24rem 0.6rem',
+              fontSize: '11px',
+              whiteSpace: 'nowrap',
+              borderColor: practiceOpen ? 'rgb(var(--ink))' : 'rgb(var(--accent) / 0.45)',
+              background: practiceOpen ? 'rgb(var(--ink))' : 'rgb(var(--active-bg))',
               color: practiceOpen ? 'rgb(var(--paper))' : 'rgb(var(--accent))',
               fontWeight: 700,
             }}
           >
-            <Sparkles size={12} />
-            {practiceOpen ? 'View Trace Code' : 'Practice Pseudocode'}
+            <Sparkles size={11} />
+            {practiceOpen ? 'Trace Code' : 'Practice'}
           </button>
         </div>
       </div>
@@ -460,7 +465,7 @@ export const PracticePanel: React.FC<PracticePanelProps> = ({
               }}
             >
               <EyeOff size={20} style={{ color: 'rgb(var(--accent))' }} />
-              <div style={{ fontSize: '13px', fontWeight: 700 }}>Solution Hidden ("Don't Paper Code" Mode)</div>
+              <div style={{ fontSize: '13px', fontWeight: 700 }}>Solution Hidden (Active Recall Mode)</div>
               <div style={{ display: 'flex', gap: '0.5rem' }}>
                 <button
                   type="button"

@@ -7,7 +7,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
-  Code2,
   Compass,
   Cpu,
   Eye,
@@ -17,7 +16,6 @@ import {
   RotateCcw,
   Search,
   Send,
-  Sparkles,
   Sun,
   Terminal,
   XCircle,
@@ -303,47 +301,49 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
 
   return (
     <div style={{ minHeight: '100vh', background: 'rgb(var(--paper))', color: 'rgb(var(--ink))', display: 'flex', flexDirection: 'column' }}>
-      {/* Top Arena Header */}
+      {/* Unified 3-Zone Fieldwork IDE Header */}
       <header
         style={{
           position: 'sticky',
           top: 0,
           zIndex: 35,
           height: '60px',
-          background: 'rgb(var(--paper) / 0.94)',
-          backdropFilter: 'blur(10px)',
-          borderBottom: '1px solid rgb(var(--ink) / 0.1)',
-          padding: '0 1rem',
-          display: 'flex',
+          background: 'rgb(var(--surface) / 0.94)',
+          backdropFilter: 'blur(14px)',
+          WebkitBackdropFilter: 'blur(14px)',
+          borderBottom: '1px solid rgb(var(--ink) / 0.08)',
+          padding: '0 1.25rem',
+          display: 'grid',
+          gridTemplateColumns: '1fr auto 1fr',
           alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '0.65rem',
+          gap: '0.75rem',
         }}
       >
-        {/* Left: Brand + Problem Picker + Quick Track Pills + Prev/Next */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', minWidth: 0 }}>
+        {/* Left: Brand + Problem Picker + Prev/Next */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', minWidth: 0 }}>
           <button
             type="button"
             onClick={() => onNavigate('/')}
-            style={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}
-            title="Home"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}
+            title="Back to Fieldwork Home"
           >
             <span
               style={{
-                width: '28px',
-                height: '28px',
-                borderRadius: '7px',
-                background: 'rgb(var(--ink))',
-                color: 'rgb(var(--paper))',
+                width: '30px',
+                height: '30px',
+                borderRadius: '9px',
+                background: 'rgb(var(--accent))',
+                color: '#ffffff',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontFamily: 'var(--font-mono)',
+                fontFamily: 'var(--font-hand)',
                 fontWeight: 800,
                 fontSize: '12px',
+                letterSpacing: '-0.02em',
               }}
             >
-              !P
+              FW
             </span>
           </button>
 
@@ -354,11 +354,12 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
               onClick={() => setPickerOpen((v) => !v)}
               className="ui-chip"
               style={{
-                padding: '0.35rem 0.68rem',
-                fontSize: '12px',
+                padding: '0.4rem 0.85rem',
+                fontSize: '12.5px',
                 fontWeight: 700,
                 color: 'rgb(var(--ink))',
-                background: 'rgb(var(--surface))',
+                background: 'rgb(var(--surface-alt))',
+                borderColor: 'rgb(var(--ink) / 0.1)',
                 maxWidth: '280px',
               }}
             >
@@ -553,7 +554,7 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
 
           {/* Prev / Next quick switcher */}
           {activePosInTrack >= 0 && (
-            <div style={{ display: 'inline-flex', gap: '2px', flexShrink: 0 }}>
+            <div style={{ display: 'inline-flex', gap: '3px', flexShrink: 0 }}>
               <button
                 type="button"
                 disabled={activePosInTrack <= 0}
@@ -576,67 +577,63 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
               </button>
             </div>
           )}
-
-          {/* Quick Jump Pills: 22 Patterns & OOP */}
-          <div style={{ display: 'inline-flex', gap: '0.3rem', flexShrink: 0 }}>
-            <button
-              type="button"
-              onClick={() => {
-                setPickerTrack('foundations');
-                setFoundationSubFilter('logic-patterns');
-                selectProblem('pat-01-rect-star');
-              }}
-              className="ui-chip"
-              style={{
-                padding: '0.26rem 0.55rem',
-                fontSize: '10.5px',
-                fontWeight: 700,
-                borderColor: activeSpec?.patternId === 'logic-patterns' ? 'rgb(var(--done-stroke))' : 'rgb(var(--ink) / 0.14)',
-                background: activeSpec?.patternId === 'logic-patterns' ? 'rgb(var(--done-bg))' : 'rgb(var(--surface-alt))',
-                color: activeSpec?.patternId === 'logic-patterns' ? 'rgb(var(--done-stroke))' : 'rgb(var(--sketch))',
-              }}
-              title="Jump to all 22 Striver Star & Number Patterns"
-            >
-              ★ 22 Patterns
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setPickerTrack('foundations');
-                setFoundationSubFilter('complete-oop');
-                selectProblem('fnd-oop-class');
-              }}
-              className="ui-chip"
-              style={{
-                padding: '0.26rem 0.55rem',
-                fontSize: '10.5px',
-                fontWeight: 700,
-                borderColor: activeSpec?.patternId === 'complete-oop' ? 'rgb(var(--done-stroke))' : 'rgb(var(--ink) / 0.14)',
-                background: activeSpec?.patternId === 'complete-oop' ? 'rgb(var(--done-bg))' : 'rgb(var(--surface-alt))',
-                color: activeSpec?.patternId === 'complete-oop' ? 'rgb(var(--done-stroke))' : 'rgb(var(--sketch))',
-              }}
-              title="Jump to Complete OOP coding challenges"
-            >
-              OOP Lab
-            </button>
-          </div>
         </div>
 
-        {/* Right Navigation */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', flexWrap: 'wrap' }}>
-          <button type="button" onClick={() => onNavigate('/foundations')} className="nav-link" style={{ fontSize: '12px', padding: '0.28rem 0.55rem' }}>
-            <Compass size={13} style={{ color: 'rgb(var(--done-stroke))' }} /> Foundations
+        {/* Center: Primary Run & Submit Controls */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', justifySelf: 'center' }}>
+          <button
+            type="button"
+            disabled={running !== null}
+            onClick={() => handleRun('sample')}
+            className="cc-btn-outline"
+            style={{ padding: '0.36rem 0.85rem', fontSize: '12.5px', opacity: running ? 0.6 : 1 }}
+            title="Run sample test cases (Ctrl+Enter / ⌘+Enter)"
+          >
+            {running === 'sample' || running === 'scratch' ? <Loader2 size={13} /> : <Play size={13} />}
+            <span>{isScratchpad ? 'Run Code' : 'Run'}</span>
           </button>
-          <button type="button" onClick={() => onNavigate('/dsa')} className="nav-link" style={{ fontSize: '12px', padding: '0.28rem 0.55rem' }}>
-            <Code2 size={13} style={{ color: 'rgb(var(--accent))' }} /> DSA
+          {!isScratchpad && (
+            <button
+              type="button"
+              disabled={running !== null}
+              onClick={() => handleRun('submit')}
+              className="cc-btn-solid"
+              style={{
+                padding: '0.36rem 0.92rem',
+                fontSize: '12.5px',
+                background: 'rgb(var(--done-stroke))',
+                color: '#fff',
+                opacity: running ? 0.6 : 1,
+              }}
+            >
+              {running === 'submit' ? <Loader2 size={13} /> : <Send size={12} />}
+              <span>Submit</span>
+            </button>
+          )}
+        </div>
+
+        {/* Right: Calm Studio Navigation + Theme */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.25rem' }}>
+          <button type="button" onClick={() => onNavigate('/')} className="nav-link" style={{ fontSize: '12.5px', padding: '0.35rem 0.68rem' }}>
+            Home
           </button>
-          <button type="button" onClick={() => onNavigate('/code')} className="nav-link active" style={{ fontSize: '12px', padding: '0.28rem 0.55rem' }}>
-            <Terminal size={13} /> Code Arena
+          <button type="button" onClick={() => onNavigate('/foundations')} className="nav-link" style={{ fontSize: '12.5px', padding: '0.35rem 0.68rem' }}>
+            Foundations
           </button>
-          <button type="button" onClick={() => onNavigate('/aptitude')} className="nav-link" style={{ fontSize: '12px', padding: '0.28rem 0.55rem' }}>
-            <Sparkles size={13} style={{ color: 'rgb(var(--accent))' }} /> Aptitude
+          <button type="button" onClick={() => onNavigate('/dsa')} className="nav-link" style={{ fontSize: '12.5px', padding: '0.35rem 0.68rem' }}>
+            DSA
           </button>
-          <button type="button" onClick={onToggleTheme} className="nav-icon-btn" aria-label="Toggle theme" title="Toggle light/dark theme">
+          <button type="button" onClick={() => onNavigate('/aptitude')} className="nav-link" style={{ fontSize: '12.5px', padding: '0.35rem 0.68rem' }}>
+            Aptitude
+          </button>
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            className="nav-icon-btn"
+            style={{ marginLeft: '0.25rem' }}
+            aria-label="Toggle theme"
+            title="Toggle light/dark theme"
+          >
             {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
           </button>
         </div>
@@ -655,30 +652,27 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
             background: 'rgb(var(--surface))',
           }}
         >
-          {/* Badges & Visual Studio Bridges */}
+          {/* Calm Metadata Line & Visual Studio Bridge */}
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.38rem' }}>
-              <span
-                className="ui-chip"
-                style={{ fontWeight: 700, color: diffStyle.text, background: diffStyle.bg, borderColor: diffStyle.border }}
-              >
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem', fontFamily: 'var(--font-mono)', fontSize: '11px' }}>
+              <span style={{ fontWeight: 700, color: diffStyle.text }}>
                 {activeSpec ? activeDiff : 'Sandbox'}
               </span>
               {activeSpec && (
-                <span
-                  className="ui-chip"
-                  style={{
-                    fontWeight: 700,
-                    color: activeSpec.track === 'foundations' ? 'rgb(var(--done-stroke))' : 'rgb(var(--accent2))',
-                  }}
-                >
-                  {activeSpec.patternTitle}
-                </span>
+                <>
+                  <span style={{ color: 'rgb(var(--ink) / 0.25)' }}>·</span>
+                  <span style={{ fontWeight: 600, color: 'rgb(var(--mute))' }}>
+                    {activeSpec.patternTitle}
+                  </span>
+                </>
               )}
               {activeSpec && solvedIds.has(activeSpec.problemId) && (
-                <span className="ui-chip" style={{ fontWeight: 700, color: 'rgb(var(--done-stroke))', background: 'rgb(var(--done-bg))', borderColor: 'rgb(var(--done-stroke) / 0.45)' }}>
-                  <CheckCircle2 size={11} /> Solved
-                </span>
+                <>
+                  <span style={{ color: 'rgb(var(--ink) / 0.25)' }}>·</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 700, color: 'rgb(var(--done-stroke))' }}>
+                    <CheckCircle2 size={11} /> Solved
+                  </span>
+                </>
               )}
             </div>
 
@@ -686,12 +680,12 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate(`/foundations/${activeSpec.foundationChapterId}`)}
-                className="ui-chip"
                 style={{
-                  padding: '0.28rem 0.62rem',
-                  fontWeight: 700,
-                  borderColor: 'rgb(var(--done-stroke) / 0.45)',
-                  background: 'rgb(var(--done-bg))',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  fontSize: '12px',
+                  fontWeight: 600,
                   color: 'rgb(var(--done-stroke))',
                 }}
               >
@@ -703,12 +697,12 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
               <button
                 type="button"
                 onClick={() => onLaunchDsa(linkedDsa.id)}
-                className="ui-chip"
                 style={{
-                  padding: '0.28rem 0.62rem',
-                  fontWeight: 700,
-                  borderColor: 'rgb(var(--accent) / 0.45)',
-                  background: 'rgb(var(--active-bg))',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  fontSize: '12px',
+                  fontWeight: 600,
                   color: 'rgb(var(--accent))',
                 }}
               >
@@ -858,12 +852,12 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
               overflow: 'hidden',
             }}
           >
-            {/* Editor Toolbar */}
+            {/* Quiet Editor Toolbar (Segmented Language Control + Font & Reset) */}
             <div
               style={{
-                padding: '0.48rem 0.8rem',
+                padding: '0.45rem 0.85rem',
                 background: 'rgb(var(--surface-alt))',
-                borderBottom: '1px solid rgb(var(--ink) / 0.1)',
+                borderBottom: '1px solid rgb(var(--ink) / 0.08)',
                 display: 'flex',
                 flexWrap: 'wrap',
                 alignItems: 'center',
@@ -871,7 +865,17 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
                 gap: '0.5rem',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+              <div
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '2px',
+                  padding: '3px',
+                  borderRadius: '999px',
+                  background: 'rgb(var(--paper))',
+                  border: '1px solid rgb(var(--ink) / 0.1)',
+                }}
+              >
                 {LANGUAGES.map((lang) => {
                   const active = language === lang;
                   return (
@@ -880,14 +884,14 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
                       type="button"
                       onClick={() => handleLanguageChange(lang)}
                       style={{
-                        padding: '0.28rem 0.7rem',
-                        borderRadius: '6px',
+                        padding: '0.26rem 0.78rem',
+                        borderRadius: '999px',
                         fontFamily: 'var(--font-mono)',
                         fontSize: '11.5px',
-                        fontWeight: active ? 800 : 600,
-                        background: active ? 'rgb(var(--ink))' : 'transparent',
-                        color: active ? 'rgb(var(--paper))' : 'rgb(var(--sketch))',
-                        border: `1px solid ${active ? 'rgb(var(--ink))' : 'rgb(var(--ink) / 0.14)'}`,
+                        fontWeight: active ? 700 : 500,
+                        background: active ? 'rgb(var(--active-bg))' : 'transparent',
+                        color: active ? 'rgb(var(--accent))' : 'rgb(var(--mute))',
+                        transition: 'all 140ms ease',
                       }}
                     >
                       {LANGUAGE_META[lang].label}
@@ -896,12 +900,18 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
                 })}
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
                 <button
                   type="button"
                   onClick={() => setFontSize((s) => (s >= 16 ? 12.5 : s + 1.5))}
-                  className="ui-chip"
-                  style={{ padding: '0.26rem 0.5rem', fontSize: '10.5px' }}
+                  style={{
+                    padding: '0.24rem 0.5rem',
+                    borderRadius: '6px',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '11px',
+                    color: 'rgb(var(--mute))',
+                    border: '1px solid rgb(var(--ink) / 0.1)',
+                  }}
                   title="Cycle editor font size"
                 >
                   {fontSize}px
@@ -909,41 +919,20 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
                 <button
                   type="button"
                   onClick={() => handleCodeChange(starterForCurrent)}
-                  className="ui-chip"
-                  style={{ padding: '0.26rem 0.55rem', fontSize: '11px' }}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    padding: '0.24rem 0.55rem',
+                    borderRadius: '6px',
+                    fontSize: '11.5px',
+                    color: 'rgb(var(--sketch))',
+                    border: '1px solid rgb(var(--ink) / 0.1)',
+                  }}
                   title="Reset to starter template"
                 >
                   <RotateCcw size={11} /> Reset
                 </button>
-                <button
-                  type="button"
-                  disabled={running !== null}
-                  onClick={() => handleRun('sample')}
-                  className="cc-btn-outline"
-                  style={{ padding: '0.34rem 0.78rem', fontSize: '12px', opacity: running ? 0.6 : 1 }}
-                  title="Run sample test cases (Ctrl+Enter / ⌘+Enter)"
-                >
-                  {running === 'sample' || running === 'scratch' ? <Loader2 size={13} /> : <Play size={13} />}
-                  {isScratchpad ? 'Run Code' : 'Run'}
-                </button>
-                {!isScratchpad && (
-                  <button
-                    type="button"
-                    disabled={running !== null}
-                    onClick={() => handleRun('submit')}
-                    className="cc-btn-solid"
-                    style={{
-                      padding: '0.34rem 0.85rem',
-                      fontSize: '12px',
-                      background: 'rgb(var(--done-stroke))',
-                      color: '#fff',
-                      opacity: running ? 0.6 : 1,
-                    }}
-                  >
-                    {running === 'submit' ? <Loader2 size={13} /> : <Send size={12} />}
-                    Submit
-                  </button>
-                )}
               </div>
             </div>
 
@@ -991,30 +980,29 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
               background: 'rgb(var(--surface))',
             }}
           >
-            {/* Console Tabs */}
+            {/* Underlined Console Tabs */}
             <div
               style={{
-                padding: '0.42rem 0.8rem',
+                padding: '0 0.9rem',
                 background: 'rgb(var(--surface-alt))',
-                borderBottom: '1px solid rgb(var(--ink) / 0.1)',
+                borderBottom: '1px solid rgb(var(--ink) / 0.08)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 gap: '0.5rem',
               }}
             >
-              <div style={{ display: 'flex', gap: '0.35rem' }}>
+              <div style={{ display: 'flex', gap: '1.15rem' }}>
                 <button
                   type="button"
                   onClick={() => setConsoleTab('testcases')}
                   style={{
-                    padding: '0.25rem 0.65rem',
-                    borderRadius: '6px',
-                    fontSize: '12px',
-                    fontWeight: consoleTab === 'testcases' ? 800 : 600,
-                    background: consoleTab === 'testcases' ? 'rgb(var(--surface))' : 'transparent',
+                    padding: '0.55rem 0.1rem',
+                    fontSize: '12.5px',
+                    fontWeight: consoleTab === 'testcases' ? 700 : 500,
                     color: consoleTab === 'testcases' ? 'rgb(var(--ink))' : 'rgb(var(--mute))',
-                    border: consoleTab === 'testcases' ? '1px solid rgb(var(--ink) / 0.12)' : '1px solid transparent',
+                    borderBottom: `2px solid ${consoleTab === 'testcases' ? 'rgb(var(--accent))' : 'transparent'}`,
+                    marginBottom: '-1px',
                   }}
                 >
                   {isScratchpad ? 'Custom Stdin' : 'Testcases'}
@@ -1023,13 +1011,12 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
                   type="button"
                   onClick={() => setConsoleTab('result')}
                   style={{
-                    padding: '0.25rem 0.65rem',
-                    borderRadius: '6px',
-                    fontSize: '12px',
-                    fontWeight: consoleTab === 'result' ? 800 : 600,
-                    background: consoleTab === 'result' ? 'rgb(var(--surface))' : 'transparent',
+                    padding: '0.55rem 0.1rem',
+                    fontSize: '12.5px',
+                    fontWeight: consoleTab === 'result' ? 700 : 500,
                     color: consoleTab === 'result' ? 'rgb(var(--ink))' : 'rgb(var(--mute))',
-                    border: consoleTab === 'result' ? '1px solid rgb(var(--ink) / 0.12)' : '1px solid transparent',
+                    borderBottom: `2px solid ${consoleTab === 'result' ? 'rgb(var(--accent))' : 'transparent'}`,
+                    marginBottom: '-1px',
                   }}
                 >
                   {isScratchpad ? 'Output Console' : 'Test Result'}

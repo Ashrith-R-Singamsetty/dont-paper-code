@@ -9,6 +9,9 @@ import {
   Calculator,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Cog,
   Compass,
   Copy,
@@ -228,12 +231,19 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
   const [activeIdx, setActiveIdx] = useState<number>(() => resolveChapterIdx(initialChapterId));
   const [completedIds, setCompletedIds] = useState<string[]>(() => loadCompletedChapters());
   const [selectedQuizOption, setSelectedQuizOption] = useState<number | null>(null);
+  const [studyTab, setStudyTab] = useState<'models' | 'quiz' | 'practice'>('models');
+  const [openUnitId, setOpenUnitId] = useState<string>(
+    () => (FOUNDATION_CHAPTERS[resolveChapterIdx(initialChapterId)] ?? FOUNDATION_CHAPTERS[0]).unitId
+  );
 
   useEffect(() => {
     if (initialChapterId) {
       const idx = resolveChapterIdx(initialChapterId);
       setActiveIdx(idx);
       setSelectedQuizOption(null);
+      setStudyTab('models');
+      const nextUnit = FOUNDATION_CHAPTERS[idx]?.unitId;
+      if (nextUnit) setOpenUnitId(nextUnit);
     }
   }, [initialChapterId]);
 
@@ -256,6 +266,8 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
     const next = FOUNDATION_CHAPTERS[clamped];
     setActiveIdx(clamped);
     setSelectedQuizOption(null);
+    setStudyTab('models');
+    setOpenUnitId(next.unitId);
     const nextPath = `/foundations/${next.id}`;
     if (window.location.pathname !== nextPath) {
       window.history.replaceState({}, '', nextPath);
@@ -280,104 +292,112 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
     }
   };
 
+  const codeBridges = CHAPTER_CODE_BRIDGES[activeChapter.id] ?? [];
+  const practiceCount = codeBridges.length + activeChapter.dsaBridges.length;
+
   return (
     <div style={{ minHeight: '100vh', background: 'rgb(var(--paper))', color: 'rgb(var(--ink))' }}>
-      {/* Top Studio Header */}
+      {/* Unified Fieldwork Top Bar */}
       <header
         style={{
           position: 'sticky',
           top: 0,
           zIndex: 30,
-          background: 'rgb(var(--paper) / 0.92)',
-          backdropFilter: 'blur(10px)',
-          borderBottom: '1px solid rgb(var(--ink) / 0.1)',
+          height: '62px',
+          background: 'rgb(var(--surface) / 0.92)',
+          backdropFilter: 'blur(14px)',
+          WebkitBackdropFilter: 'blur(14px)',
+          borderBottom: '1px solid rgb(var(--ink) / 0.08)',
         }}
       >
         <div
           style={{
             maxWidth: '1280px',
+            height: '100%',
             margin: '0 auto',
-            padding: '0.68rem 1.25rem',
+            padding: '0 1.5rem',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: '0.9rem',
-            flexWrap: 'wrap',
+            gap: '1rem',
           }}
         >
-          {/* Brand + Stage tag */}
-          <button
-            type="button"
-            onClick={() => onNavigate('/')}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem', textAlign: 'left' }}
-          >
-            <span
-              style={{
-                width: '30px',
-                height: '30px',
-                borderRadius: '7px',
-                background: 'rgb(var(--ink))',
-                color: 'rgb(var(--paper))',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontFamily: 'var(--font-mono)',
-                fontWeight: 800,
-                fontSize: '13px',
-              }}
-            >
-              !P
-            </span>
-            <div>
-              <div style={{ fontFamily: 'var(--font-hand)', fontWeight: 700, fontSize: '15px', lineHeight: 1.1 }}>
-                Don&apos;t Paper Code
-              </div>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'rgb(var(--done-stroke))', fontWeight: 700 }}>
-                VISUAL FOUNDATIONS STUDIO
-              </div>
-            </div>
-          </button>
-
-          {/* Primary Navigation */}
-          <nav style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', flexWrap: 'wrap' }}>
+          {/* Left: Brand + Studio Pill Nav */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', minWidth: 0 }}>
             <button
               type="button"
-              onClick={() => onNavigate('/foundations')}
-              className="nav-link active"
-              style={{
-                color: 'rgb(var(--done-stroke))',
-                background: 'rgb(var(--done-bg))',
-                borderColor: 'rgb(var(--done-stroke) / 0.35)',
-              }}
+              onClick={() => onNavigate('/')}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem', textAlign: 'left', flexShrink: 0 }}
             >
-              <Compass size={14} /> Foundations
+              <span
+                style={{
+                  width: '30px',
+                  height: '30px',
+                  borderRadius: '9px',
+                  background: 'rgb(var(--accent))',
+                  color: '#ffffff',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontFamily: 'var(--font-hand)',
+                  fontWeight: 800,
+                  fontSize: '12px',
+                  letterSpacing: '-0.02em',
+                }}
+              >
+                FW
+              </span>
+              <span style={{ fontFamily: 'var(--font-hand)', fontWeight: 800, fontSize: '16.5px', letterSpacing: '-0.025em' }}>
+                Fieldwork
+              </span>
             </button>
-            <button type="button" onClick={() => onNavigate('/dsa')} className="nav-link">
-              DSA Patterns
-            </button>
-            <button type="button" onClick={() => onNavigate('/code')} className="nav-link">
-              Code Arena
-            </button>
-            <button type="button" onClick={() => onNavigate('/aptitude')} className="nav-link">
-              Aptitude
-            </button>
-            <button type="button" onClick={() => onNavigate('/progress')} className="nav-link">
-              Progress
-            </button>
-          </nav>
 
-          {/* Right Status + Theme */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+            <nav style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', overflowX: 'auto' }}>
+              <button type="button" onClick={() => onNavigate('/')} className="nav-link">
+                Home
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('/foundations')}
+                className="nav-link active"
+                style={{
+                  color: 'rgb(var(--done-stroke))',
+                  background: 'rgb(var(--done-bg))',
+                  borderColor: 'rgb(var(--done-stroke) / 0.25)',
+                }}
+              >
+                <Compass size={13} />
+                <span>Foundations</span>
+              </button>
+              <button type="button" onClick={() => onNavigate('/dsa')} className="nav-link">
+                DSA Patterns
+              </button>
+              <button type="button" onClick={() => onNavigate('/code')} className="nav-link">
+                Code Practice
+              </button>
+              <button type="button" onClick={() => onNavigate('/aptitude')} className="nav-link">
+                Aptitude
+              </button>
+              <button type="button" onClick={() => onNavigate('/progress')} className="nav-link">
+                Progress
+              </button>
+            </nav>
+          </div>
+
+          {/* Right: Compact Progress + Theme */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexShrink: 0 }}>
             <span
               className="status-pill"
               style={{
-                borderColor: 'rgb(var(--done-stroke) / 0.45)',
+                borderColor: 'rgb(var(--done-stroke) / 0.4)',
                 background: 'rgb(var(--done-bg))',
                 color: 'rgb(var(--done-stroke))',
               }}
             >
-              <CheckCircle2 size={13} />
-              {completedIds.length} / {FOUNDATION_CHAPTERS.length} Explored
+              <CheckCircle2 size={12} />
+              <span>
+                {completedIds.length} / {FOUNDATION_CHAPTERS.length} Explored
+              </span>
             </span>
             <button
               type="button"
@@ -386,14 +406,14 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
               title="Toggle light/dark theme"
               aria-label="Toggle theme"
             >
-              {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+              {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
             </button>
           </div>
         </div>
       </header>
 
       {/* Main Studio Shell */}
-      <main style={{ maxWidth: '1280px', margin: '0 auto', padding: '1.35rem 1.25rem 3rem' }}>
+      <main style={{ maxWidth: '1280px', margin: '0 auto', padding: '1.5rem 1.5rem 3.5rem' }}>
         {/* Mobile Horizontal Chapter Selector */}
         <div className="foundations-mobile-strip" style={{ marginBottom: '1rem' }}>
           {FOUNDATION_CHAPTERS.map((chap, idx) => {
@@ -425,217 +445,262 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
           })}
         </div>
 
-        <div className="foundations-grid">
-          {/* Left Desktop 4-Unit Chapter Rail */}
+        <div className="foundations-grid" style={{ gap: '2rem' }}>
+          {/* Left Desktop Collapsible 4-Unit Chapter Rail */}
           <aside className="foundations-rail">
             <div
-              className="ui-card"
               style={{
-                padding: '0.95rem',
+                padding: '1.1rem',
+                borderRadius: '16px',
+                border: '1px solid rgb(var(--ink) / 0.08)',
+                background: 'rgb(var(--surface))',
+                boxShadow: '0 1px 2px rgb(var(--ink) / 0.04), 0 6px 18px -10px rgb(var(--ink) / 0.07)',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '0.95rem',
-                background: 'rgb(var(--surface-alt))',
               }}
             >
-              {/* Rail Header & Progress */}
+              {/* Rail Progress */}
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, color: 'rgb(var(--done-stroke))', letterSpacing: '0.04em' }}>
-                    COMPLETE VISUAL PATH
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 700, color: 'rgb(var(--mute))', letterSpacing: '0.07em' }}>
+                    VISUAL FOUNDATIONS
                   </span>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 800 }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, color: 'rgb(var(--done-stroke))' }}>
                     {progressPct}%
                   </span>
                 </div>
-                <div style={{ height: '6px', borderRadius: '999px', background: 'rgb(var(--ink) / 0.1)', overflow: 'hidden' }}>
+                <div style={{ height: '4px', borderRadius: '999px', background: 'rgb(var(--ink) / 0.1)', overflow: 'hidden' }}>
                   <div style={{ width: `${progressPct}%`, height: '100%', background: 'rgb(var(--done-stroke))', transition: 'width 240ms ease' }} />
                 </div>
-                <p style={{ margin: '0.45rem 0 0', fontSize: '11.5px', color: 'rgb(var(--mute))', lineHeight: 1.45 }}>
-                  {FOUNDATION_CHAPTERS.length} language-free visual labs across 4 units. Master every core concept before DSA.
-                </p>
               </div>
 
-              {/* 4 Grouped Units */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
-                {FOUNDATION_UNITS.map((unit) => {
+              {/* 4 Collapsible Units (only active unit open by default) */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                {FOUNDATION_UNITS.map((unit, uIdx) => {
                   const unitChapters = FOUNDATION_CHAPTERS.filter((c) => c.unitId === unit.id);
                   const unitDone = unitChapters.filter((c) => completedIds.includes(c.id)).length;
+                  const isUnitOpen = openUnitId === unit.id;
+                  const containsActive = activeChapter.unitId === unit.id;
+
                   return (
-                    <div key={unit.id} style={{ display: 'flex', flexDirection: 'column', gap: '0.28rem' }}>
-                      <div
+                    <div
+                      key={unit.id}
+                      style={{
+                        borderRadius: '11px',
+                        border: `1px solid ${containsActive ? 'rgb(var(--done-stroke) / 0.3)' : 'rgb(var(--ink) / 0.08)'}`,
+                        background: isUnitOpen ? 'rgb(var(--paper))' : 'transparent',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setOpenUnitId(isUnitOpen ? '' : unit.id)}
                         style={{
+                          width: '100%',
+                          padding: '0.6rem 0.7rem',
                           display: 'flex',
-                          justifyContent: 'space-between',
                           alignItems: 'center',
-                          padding: '0 0.3rem 0.15rem',
-                          borderBottom: '1px solid rgb(var(--ink) / 0.08)',
+                          justifyContent: 'space-between',
+                          gap: '0.5rem',
+                          textAlign: 'left',
                         }}
                       >
-                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9.5px', fontWeight: 800, color: 'rgb(var(--mute))', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
-                          {unit.title}
-                        </span>
-                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9.5px', fontWeight: 700, color: unitDone === unitChapters.length ? 'rgb(var(--done-stroke))' : 'rgb(var(--mute))' }}>
-                          {unitDone}/{unitChapters.length}
-                        </span>
-                      </div>
-
-                      {unitChapters.map((chap) => {
-                        const globalIdx = FOUNDATION_CHAPTERS.findIndex((c) => c.id === chap.id);
-                        const Icon = CHAPTER_ICONS[chap.iconName];
-                        const active = globalIdx === activeIdx;
-                        const done = completedIds.includes(chap.id);
-                        return (
-                          <button
-                            key={chap.id}
-                            type="button"
-                            onClick={() => selectChapter(globalIdx)}
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9.5px', fontWeight: 700, color: containsActive ? 'rgb(var(--done-stroke))' : 'rgb(var(--mute))', letterSpacing: '0.05em' }}>
+                            UNIT 0{uIdx + 1} · {unitDone}/{unitChapters.length}
+                          </div>
+                          <div
                             style={{
-                              textAlign: 'left',
-                              padding: '0.48rem 0.6rem',
-                              borderRadius: '8px',
-                              border: `1.5px solid ${active ? 'rgb(var(--done-stroke))' : 'transparent'}`,
-                              background: active ? 'rgb(var(--surface))' : 'transparent',
-                              display: 'flex',
-                              alignItems: 'flex-start',
-                              gap: '0.5rem',
-                              transition: 'all 140ms ease',
+                              fontSize: '12px',
+                              fontWeight: 700,
+                              color: 'rgb(var(--ink))',
+                              marginTop: '1px',
+                              whiteSpace: 'nowrap',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
                             }}
                           >
-                            <span
-                              style={{
-                                width: '24px',
-                                height: '24px',
-                                borderRadius: '6px',
-                                flexShrink: 0,
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                background: active || done ? 'rgb(var(--done-bg))' : 'rgb(var(--surface))',
-                                color: active || done ? 'rgb(var(--done-stroke))' : 'rgb(var(--sketch))',
-                                border: `1px solid ${active || done ? 'rgb(var(--done-stroke) / 0.45)' : 'rgb(var(--ink) / 0.12)'}`,
-                                marginTop: '1px',
-                              }}
-                            >
-                              {done ? <Check size={12} /> : <Icon size={12} />}
-                            </span>
+                            {unit.title.replace(/^Unit \d+\s*[·:]\s*/i, '')}
+                          </div>
+                        </div>
+                        {isUnitOpen ? (
+                          <ChevronDown size={13} style={{ color: 'rgb(var(--sketch))', flexShrink: 0 }} />
+                        ) : (
+                          <ChevronRight size={13} style={{ color: 'rgb(var(--mute))', flexShrink: 0 }} />
+                        )}
+                      </button>
 
-                            <div style={{ minWidth: 0, flex: 1 }}>
-                              <div
+                      {isUnitOpen && (
+                        <div style={{ padding: '0 0.4rem 0.45rem', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                          {unitChapters.map((chap) => {
+                            const globalIdx = FOUNDATION_CHAPTERS.findIndex((c) => c.id === chap.id);
+                            const Icon = CHAPTER_ICONS[chap.iconName];
+                            const active = globalIdx === activeIdx;
+                            const done = completedIds.includes(chap.id);
+                            return (
+                              <button
+                                key={chap.id}
+                                type="button"
+                                onClick={() => selectChapter(globalIdx)}
                                 style={{
-                                  fontSize: '12px',
-                                  fontWeight: active ? 800 : 600,
-                                  color: active ? 'rgb(var(--ink))' : 'rgb(var(--sketch))',
-                                  lineHeight: 1.25,
+                                  textAlign: 'left',
+                                  padding: '0.45rem 0.55rem',
+                                  borderRadius: '6px',
+                                  borderLeft: `2px solid ${active ? 'rgb(var(--done-stroke))' : 'transparent'}`,
+                                  background: active ? 'rgb(var(--done-bg))' : 'transparent',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: '0.5rem',
+                                  transition: 'background-color 140ms ease',
                                 }}
                               >
-                                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', opacity: 0.7, marginRight: '4px' }}>
-                                  {chap.number}
+                                <span
+                                  style={{
+                                    width: '20px',
+                                    height: '20px',
+                                    borderRadius: '5px',
+                                    flexShrink: 0,
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    color: active || done ? 'rgb(var(--done-stroke))' : 'rgb(var(--mute))',
+                                  }}
+                                >
+                                  {done ? <Check size={12} /> : <Icon size={12} />}
                                 </span>
-                                {chap.shortTitle}
-                              </div>
-                              <div
-                                style={{
-                                  fontSize: '10.5px',
-                                  color: 'rgb(var(--mute))',
-                                  whiteSpace: 'nowrap',
-                                  overflow: 'hidden',
-                                  textOverflow: 'ellipsis',
-                                  marginTop: '1px',
-                                }}
-                              >
-                                {chap.metaphor}
-                              </div>
-                            </div>
-                          </button>
-                        );
-                      })}
+                                <span
+                                  style={{
+                                    fontSize: '12.5px',
+                                    fontWeight: active ? 700 : 500,
+                                    color: active ? 'rgb(var(--ink))' : 'rgb(var(--sketch))',
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
+                                    whiteSpace: 'nowrap',
+                                  }}
+                                >
+                                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', opacity: 0.65, marginRight: '5px' }}>
+                                    {chap.number}
+                                  </span>
+                                  {chap.shortTitle}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
                   );
                 })}
               </div>
 
-              {/* Jump to Code Arena & DSA cards */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.42rem' }}>
+              {/* Quiet Next-Studio Links */}
+              <div style={{ borderTop: '1px solid rgb(var(--ink) / 0.08)', paddingTop: '0.75rem', display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
                 <button
                   type="button"
                   onClick={() => onNavigate('/code/patterns')}
-                  className="cc-btn-solid"
-                  style={{ padding: '0.5rem 0.72rem', fontSize: '11.5px', justifyContent: 'center', background: 'rgb(var(--accent2))', color: '#fff' }}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '0.45rem 0.6rem',
+                    borderRadius: '7px',
+                    border: '1px solid rgb(var(--accent2) / 0.35)',
+                    background: 'rgb(var(--read-bg))',
+                    color: 'rgb(var(--accent2))',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                  }}
                 >
-                  <Terminal size={13} /> Code 22 Star Patterns &amp; OOP
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                    <Terminal size={13} /> 22 Star Patterns &amp; OOP
+                  </span>
+                  <ArrowRight size={12} />
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('/dsa')}
-                  className="cc-btn-outline"
-                  style={{ padding: '0.48rem 0.72rem', fontSize: '11.5px', justifyContent: 'center' }}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '0.42rem 0.6rem',
+                    borderRadius: '7px',
+                    border: '1px solid rgb(var(--ink) / 0.1)',
+                    background: 'rgb(var(--surface))',
+                    color: 'rgb(var(--sketch))',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                  }}
                 >
-                  Ready for DSA? Open Visual DSA <ArrowRight size={13} />
+                  <span>Open Visual DSA</span>
+                  <ArrowRight size={12} />
                 </button>
               </div>
             </div>
           </aside>
 
           {/* Right Main Explorable Canvas */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.35rem', minWidth: 0 }}>
-            {/* 1. Chapter Hero Header */}
-            <section
-              className="ui-card"
-              style={{
-                padding: '1.4rem 1.5rem',
-                background: 'rgb(var(--surface))',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.75rem',
-              }}
-            >
-              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.6rem' }}>
-                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.45rem' }}>
-                  <span
-                    className="ui-chip"
-                    style={{
-                      fontWeight: 700,
-                      borderColor: 'rgb(var(--done-stroke) / 0.45)',
-                      background: 'rgb(var(--done-bg))',
-                      color: 'rgb(var(--done-stroke))',
-                    }}
-                  >
-                    CHAPTER {activeChapter.number} / {FOUNDATION_CHAPTERS.length}
-                  </span>
-                  <span className="ui-chip" style={{ fontWeight: 600, color: 'rgb(var(--accent2))' }}>
-                    {activeUnit.title}
-                  </span>
-                  <span className="ui-chip" style={{ fontWeight: 600, color: 'rgb(var(--sketch))' }}>
-                    <Sparkles size={11} /> Zero Syntax · Pure Visual
-                  </span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', minWidth: 0 }}>
+            {/* 1. Calm Open Chapter Header (no nested box, no 3 competing chips) */}
+            <section style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.65rem' }}>
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 600, color: 'rgb(var(--done-stroke))', letterSpacing: '0.03em' }}>
+                  {activeUnit.title.toUpperCase()} · CHAPTER {activeChapter.number} OF {FOUNDATION_CHAPTERS.length} · ZERO SYNTAX
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => toggleChapterDone(activeChapter.id)}
-                  className="ui-chip"
-                  style={{
-                    padding: '0.32rem 0.7rem',
-                    fontWeight: 700,
-                    borderColor: isCompleted ? 'rgb(var(--done-stroke))' : 'rgb(var(--ink) / 0.16)',
-                    background: isCompleted ? 'rgb(var(--done-bg))' : 'rgb(var(--surface-alt))',
-                    color: isCompleted ? 'rgb(var(--done-stroke))' : 'rgb(var(--sketch))',
-                  }}
-                >
-                  <CheckCircle2 size={13} />
-                  {isCompleted ? 'Marked Understood' : 'Mark Understood'}
-                </button>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+                  <button
+                    type="button"
+                    onClick={() => toggleChapterDone(activeChapter.id)}
+                    className="ui-chip"
+                    style={{
+                      padding: '0.32rem 0.72rem',
+                      fontWeight: 700,
+                      borderColor: isCompleted ? 'rgb(var(--done-stroke))' : 'rgb(var(--ink) / 0.16)',
+                      background: isCompleted ? 'rgb(var(--done-bg))' : 'rgb(var(--surface))',
+                      color: isCompleted ? 'rgb(var(--done-stroke))' : 'rgb(var(--sketch))',
+                    }}
+                  >
+                    <CheckCircle2 size={13} />
+                    <span>{isCompleted ? 'Understood' : 'Mark Understood'}</span>
+                  </button>
+
+                  <div style={{ display: 'inline-flex', gap: '4px' }}>
+                    <button
+                      type="button"
+                      disabled={activeIdx <= 0}
+                      onClick={() => selectChapter(activeIdx - 1)}
+                      className="nav-icon-btn"
+                      style={{ width: '30px', height: '30px', opacity: activeIdx <= 0 ? 0.35 : 1 }}
+                      title="Previous chapter"
+                      aria-label="Previous chapter"
+                    >
+                      <ChevronLeft size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={activeIdx >= FOUNDATION_CHAPTERS.length - 1}
+                      onClick={() => selectChapter(activeIdx + 1)}
+                      className="nav-icon-btn"
+                      style={{ width: '30px', height: '30px', opacity: activeIdx >= FOUNDATION_CHAPTERS.length - 1 ? 0.35 : 1 }}
+                      title="Next chapter"
+                      aria-label="Next chapter"
+                    >
+                      <ChevronRight size={14} />
+                    </button>
+                  </div>
+                </div>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.85rem' }}>
-                <div
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                <span
                   style={{
-                    width: '44px',
-                    height: '44px',
-                    borderRadius: '11px',
+                    width: '36px',
+                    height: '36px',
+                    borderRadius: '9px',
                     background: 'rgb(var(--done-bg))',
-                    border: '1.5px solid rgb(var(--done-stroke) / 0.45)',
+                    border: '1px solid rgb(var(--done-stroke) / 0.4)',
                     color: 'rgb(var(--done-stroke))',
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -643,19 +708,19 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
                     flexShrink: 0,
                   }}
                 >
-                  <ActiveIcon size={22} />
-                </div>
+                  <ActiveIcon size={18} />
+                </span>
                 <div>
-                  <h1 style={{ fontFamily: 'var(--font-hand)', fontSize: 'clamp(1.45rem, 2.5vw, 1.95rem)', lineHeight: 1.15 }}>
+                  <h1 style={{ fontFamily: 'var(--font-hand)', fontSize: 'clamp(1.5rem, 2.5vw, 1.95rem)', fontWeight: 800, lineHeight: 1.15, letterSpacing: '-0.02em' }}>
                     {activeChapter.title}
                   </h1>
-                  <div style={{ marginTop: '0.3rem', fontSize: '12.5px', color: 'rgb(var(--accent))', fontWeight: 700 }}>
+                  <div style={{ fontSize: '12.5px', color: 'rgb(var(--accent))', fontWeight: 600, marginTop: '2px' }}>
                     Visual Metaphor: {activeChapter.metaphor}
                   </div>
                 </div>
               </div>
 
-              <p style={{ fontSize: '14.5px', lineHeight: 1.65, color: 'rgb(var(--sketch))' }}>
+              <p style={{ fontSize: '14.5px', lineHeight: 1.65, color: 'rgb(var(--sketch))', maxWidth: '760px' }}>
                 {activeChapter.overview}
               </p>
             </section>
@@ -664,9 +729,9 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
             <section className="sketch-border" style={{ background: 'rgb(var(--surface))', overflow: 'hidden' }}>
               <div
                 style={{
-                  padding: '0.72rem 1.15rem',
+                  padding: '0.68rem 1.15rem',
                   background: 'rgb(var(--surface-alt))',
-                  borderBottom: '1px solid rgb(var(--ink) / 0.1)',
+                  borderBottom: '1px solid rgb(var(--ink) / 0.08)',
                   display: 'flex',
                   flexWrap: 'wrap',
                   alignItems: 'center',
@@ -674,267 +739,290 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
                   gap: '0.5rem',
                 }}
               >
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 800, letterSpacing: '0.05em', textTransform: 'uppercase', color: 'rgb(var(--ink))' }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'rgb(var(--ink))' }}>
                   Interactive Visual Lab
                 </span>
                 <span style={{ fontSize: '12px', color: 'rgb(var(--mute))' }}>
-                  Click, drag, and experiment — zero programming syntax required
+                  Click, drag, and experiment with zero syntax
                 </span>
               </div>
 
-              <div key={activeChapter.id} style={{ padding: '1.2rem 1.25rem' }}>
+              <div key={activeChapter.id} style={{ padding: '1.25rem' }}>
                 {renderPlayground(activeChapter.id)}
               </div>
             </section>
 
-            {/* 3. Mental Models at a Glance */}
-            <section style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 800, color: 'rgb(var(--mute))', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-                3 Mental Models to Remember
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(225px, 1fr))', gap: '0.85rem' }}>
-                {activeChapter.mentalModels.map((model) => (
-                  <div
-                    key={model.title}
-                    className="ui-card"
-                    style={{
-                      padding: '1rem 1.05rem',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '0.45rem',
-                    }}
-                  >
-                    <span
-                      style={{
-                        alignSelf: 'flex-start',
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: '10px',
-                        fontWeight: 700,
-                        padding: '2px 7px',
-                        borderRadius: '4px',
-                        background: 'rgb(var(--surface-alt))',
-                        border: '1px solid rgb(var(--ink) / 0.12)',
-                        color: 'rgb(var(--accent))',
-                      }}
-                    >
-                      {model.badge}
-                    </span>
-                    <h3 style={{ fontFamily: 'var(--font-hand)', fontSize: '15.5px', lineHeight: 1.25 }}>
-                      {model.title}
-                    </h3>
-                    <p style={{ fontSize: '13px', lineHeight: 1.55, color: 'rgb(var(--sketch))' }}>
-                      {model.description}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {/* 4. Quick Intuition Check */}
-            <section
-              className="ui-card"
-              style={{
-                padding: '1.25rem 1.35rem',
-                background: 'rgb(var(--surface-alt))',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.85rem',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 800, color: 'rgb(var(--accent2))', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-                  Quick Intuition Check
-                </span>
-                {selectedQuizOption === activeChapter.quiz.correctIndex && (
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, color: 'rgb(var(--done-stroke))' }}>
-                    ✓ Spot on! Chapter marked explored
-                  </span>
-                )}
-              </div>
-
-              <div style={{ fontSize: '14.5px', fontWeight: 700, lineHeight: 1.45, color: 'rgb(var(--ink))' }}>
-                {activeChapter.quiz.question}
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                {activeChapter.quiz.options.map((opt, idx) => {
-                  const isChosen = selectedQuizOption === idx;
-                  const isCorrect = idx === activeChapter.quiz.correctIndex;
-                  const answered = selectedQuizOption !== null;
-
-                  let border = 'rgb(var(--ink) / 0.14)';
-                  let bg = 'rgb(var(--surface))';
-                  if (answered && isCorrect) {
-                    border = 'rgb(var(--done-stroke))';
-                    bg = 'rgb(var(--done-bg))';
-                  } else if (isChosen && !isCorrect) {
-                    border = 'rgb(var(--dead-stroke))';
-                    bg = 'rgb(var(--dead-bg))';
-                  }
-
+            {/* 3. Tabbed Study Shelf (replaces 4 stacked vertical walls) */}
+            <section>
+              <div
+                role="tablist"
+                aria-label="Chapter study tools"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '1.5rem',
+                  borderBottom: '1px solid rgb(var(--ink) / 0.12)',
+                  marginBottom: '1.15rem',
+                  overflowX: 'auto',
+                }}
+              >
+                {(
+                  [
+                    { id: 'models', label: `Mental Models (${activeChapter.mentalModels.length})` },
+                    {
+                      id: 'quiz',
+                      label:
+                        selectedQuizOption === activeChapter.quiz.correctIndex
+                          ? 'Intuition Check ✓'
+                          : 'Intuition Check',
+                    },
+                    { id: 'practice', label: `Practice in Code & DSA (${practiceCount})` },
+                  ] as Array<{ id: 'models' | 'quiz' | 'practice'; label: string }>
+                ).map((t) => {
+                  const active = studyTab === t.id;
                   return (
                     <button
-                      key={opt}
+                      key={t.id}
                       type="button"
-                      onClick={() => handleQuizSelect(idx)}
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setStudyTab(t.id)}
                       style={{
-                        textAlign: 'left',
-                        padding: '0.7rem 0.9rem',
-                        borderRadius: '8px',
-                        border: `1.5px solid ${border}`,
-                        background: bg,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '0.75rem',
+                        padding: '0.65rem 0.1rem 0.75rem',
                         fontSize: '13.5px',
-                        fontWeight: isChosen || (answered && isCorrect) ? 700 : 500,
-                        transition: 'all 150ms ease',
+                        fontWeight: 700,
+                        color: active ? 'rgb(var(--ink))' : 'rgb(var(--mute))',
+                        borderBottom: `2px solid ${active ? 'rgb(var(--done-stroke))' : 'transparent'}`,
+                        marginBottom: '-1px',
+                        whiteSpace: 'nowrap',
+                        transition: 'color 140ms ease, border-color 140ms ease',
                       }}
                     >
-                      <span>{opt}</span>
-                      {answered && isCorrect && <CheckCircle2 size={16} style={{ color: 'rgb(var(--done-stroke))', flexShrink: 0 }} />}
-                      {isChosen && !isCorrect && <XCircle size={16} style={{ color: 'rgb(var(--dead-stroke))', flexShrink: 0 }} />}
+                      {t.label}
                     </button>
                   );
                 })}
               </div>
 
-              {selectedQuizOption !== null && (
+              {/* Tab Panel 1: Mental Models */}
+              {studyTab === 'models' && (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '0.9rem' }}>
+                  {activeChapter.mentalModels.map((model) => (
+                    <div
+                      key={model.title}
+                      className="ui-card"
+                      style={{
+                        padding: '1.05rem 1.15rem',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '0.45rem',
+                      }}
+                    >
+                      <span
+                        style={{
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: '10px',
+                          fontWeight: 700,
+                          color: 'rgb(var(--accent))',
+                          letterSpacing: '0.05em',
+                          textTransform: 'uppercase',
+                        }}
+                      >
+                        {model.badge}
+                      </span>
+                      <h3 style={{ fontFamily: 'var(--font-hand)', fontSize: '15.5px', fontWeight: 700, lineHeight: 1.25 }}>
+                        {model.title}
+                      </h3>
+                      <p style={{ fontSize: '13px', lineHeight: 1.55, color: 'rgb(var(--sketch))' }}>
+                        {model.description}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Tab Panel 2: Quick Intuition Check */}
+              {studyTab === 'quiz' && (
                 <div
+                  className="ui-card"
                   style={{
-                    padding: '0.75rem 0.95rem',
-                    borderRadius: '8px',
-                    background: 'rgb(var(--surface))',
-                    borderLeft: `3px solid ${
-                      selectedQuizOption === activeChapter.quiz.correctIndex
-                        ? 'rgb(var(--done-stroke))'
-                        : 'rgb(var(--accent))'
-                    }`,
-                    fontSize: '13px',
-                    lineHeight: 1.55,
-                    color: 'rgb(var(--sketch))',
+                    padding: '1.25rem 1.35rem',
+                    background: 'rgb(var(--surface-alt))',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.85rem',
                   }}
                 >
-                  <strong style={{ color: 'rgb(var(--ink))' }}>Why: </strong>
-                  {activeChapter.quiz.explanation}
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, color: 'rgb(var(--accent2))', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+                      Quick Intuition Check
+                    </span>
+                    {selectedQuizOption === activeChapter.quiz.correctIndex && (
+                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, color: 'rgb(var(--done-stroke))' }}>
+                        ✓ Spot on! Chapter marked explored
+                      </span>
+                    )}
+                  </div>
+
+                  <div style={{ fontSize: '14.5px', fontWeight: 700, lineHeight: 1.45, color: 'rgb(var(--ink))' }}>
+                    {activeChapter.quiz.question}
+                  </div>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                    {activeChapter.quiz.options.map((opt, idx) => {
+                      const isChosen = selectedQuizOption === idx;
+                      const isCorrect = idx === activeChapter.quiz.correctIndex;
+                      const answered = selectedQuizOption !== null;
+
+                      let border = 'rgb(var(--ink) / 0.14)';
+                      let bg = 'rgb(var(--surface))';
+                      if (answered && isCorrect) {
+                        border = 'rgb(var(--done-stroke))';
+                        bg = 'rgb(var(--done-bg))';
+                      } else if (isChosen && !isCorrect) {
+                        border = 'rgb(var(--dead-stroke))';
+                        bg = 'rgb(var(--dead-bg))';
+                      }
+
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() => handleQuizSelect(idx)}
+                          style={{
+                            textAlign: 'left',
+                            padding: '0.72rem 0.95rem',
+                            borderRadius: '8px',
+                            border: `1.5px solid ${border}`,
+                            background: bg,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '0.75rem',
+                            fontSize: '13.5px',
+                            fontWeight: isChosen || (answered && isCorrect) ? 700 : 500,
+                            transition: 'all 150ms ease',
+                          }}
+                        >
+                          <span>{opt}</span>
+                          {answered && isCorrect && <CheckCircle2 size={16} style={{ color: 'rgb(var(--done-stroke))', flexShrink: 0 }} />}
+                          {isChosen && !isCorrect && <XCircle size={16} style={{ color: 'rgb(var(--dead-stroke))', flexShrink: 0 }} />}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {selectedQuizOption !== null && (
+                    <div
+                      style={{
+                        padding: '0.75rem 0.95rem',
+                        borderRadius: '8px',
+                        background: 'rgb(var(--surface))',
+                        borderLeft: `3px solid ${
+                          selectedQuizOption === activeChapter.quiz.correctIndex
+                            ? 'rgb(var(--done-stroke))'
+                            : 'rgb(var(--accent))'
+                        }`,
+                        fontSize: '13px',
+                        lineHeight: 1.55,
+                        color: 'rgb(var(--sketch))',
+                      }}
+                    >
+                      <strong style={{ color: 'rgb(var(--ink))' }}>Why: </strong>
+                      {activeChapter.quiz.explanation}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Tab Panel 3: Practice in Code & DSA Bridges */}
+              {studyTab === 'practice' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                  {codeBridges.length > 0 && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, color: 'rgb(var(--accent2))', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+                          Code Practice (C++ / Java / Python)
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => onNavigate('/code/foundations')}
+                          style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 600, color: 'rgb(var(--accent2))', textDecoration: 'underline' }}
+                        >
+                          Browse all 50 Foundations &amp; Pattern drills →
+                        </button>
+                      </div>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '0.75rem' }}>
+                        {codeBridges.map((item) => (
+                          <button
+                            key={item.codeId}
+                            type="button"
+                            onClick={() => onNavigate(`/code/${item.codeId}`)}
+                            className="ui-card curriculum-card"
+                            style={{
+                              textAlign: 'left',
+                              padding: '0.9rem 1.05rem',
+                              borderColor: 'rgb(var(--accent2) / 0.35)',
+                              background: 'rgb(var(--read-bg))',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              gap: '0.75rem',
+                            }}
+                          >
+                            <div>
+                              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 700, color: 'rgb(var(--accent2))', marginBottom: '3px' }}>
+                                {item.tag} · C++ / Java / Python
+                              </div>
+                              <div style={{ fontFamily: 'var(--font-hand)', fontSize: '14.5px', fontWeight: 700, color: 'rgb(var(--ink))' }}>
+                                {item.label}
+                              </div>
+                            </div>
+                            <Terminal size={15} style={{ color: 'rgb(var(--accent2))', flexShrink: 0 }} />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, color: 'rgb(var(--mute))', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+                      Where This Appears in DSA
+                    </span>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '0.75rem' }}>
+                      {activeChapter.dsaBridges.map((bridge) => (
+                        <button
+                          key={bridge.dsaId}
+                          type="button"
+                          onClick={() => onLaunchDsa(bridge.dsaId)}
+                          className="ui-card curriculum-card"
+                          style={{
+                            textAlign: 'left',
+                            padding: '0.9rem 1.05rem',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '0.75rem',
+                          }}
+                        >
+                          <div>
+                            <div style={{ fontFamily: 'var(--font-hand)', fontSize: '14.5px', fontWeight: 700, color: 'rgb(var(--ink))' }}>
+                              {bridge.label}
+                            </div>
+                            <div style={{ fontSize: '12.5px', color: 'rgb(var(--sketch))', marginTop: '2px' }}>
+                              {bridge.reason}
+                            </div>
+                          </div>
+                          <ArrowRight size={15} style={{ color: 'rgb(var(--accent))', flexShrink: 0 }} />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               )}
             </section>
 
-            {/* 5. Practice This Concept in Real Code (C++ / Java / Python) */}
-            {(CHAPTER_CODE_BRIDGES[activeChapter.id]?.length ?? 0) > 0 && (
-              <section style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 800, color: 'rgb(var(--accent2))', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-                    Practice This Concept in Code (C++ / Java / Python)
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('/code/foundations')}
-                    style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, color: 'rgb(var(--accent2))', textDecoration: 'underline' }}
-                  >
-                    Browse all 50 Foundations &amp; Pattern challenges →
-                  </button>
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '0.75rem' }}>
-                  {CHAPTER_CODE_BRIDGES[activeChapter.id].map((item) => (
-                    <button
-                      key={item.codeId}
-                      type="button"
-                      onClick={() => onNavigate(`/code/${item.codeId}`)}
-                      className="ui-card curriculum-card"
-                      style={{
-                        textAlign: 'left',
-                        padding: '0.9rem 1.05rem',
-                        borderColor: 'rgb(var(--accent2) / 0.35)',
-                        background: 'rgb(var(--read-bg))',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '0.75rem',
-                      }}
-                    >
-                      <div>
-                        <span className="ui-chip" style={{ fontSize: '9.5px', fontWeight: 800, color: 'rgb(var(--accent2))', marginBottom: '0.3rem' }}>
-                          {item.tag} · C++ / Java / Python
-                        </span>
-                        <div style={{ fontFamily: 'var(--font-hand)', fontSize: '14.5px', fontWeight: 800, color: 'rgb(var(--ink))' }}>
-                          {item.label}
-                        </div>
-                      </div>
-                      <span
-                        style={{
-                          width: '30px',
-                          height: '30px',
-                          borderRadius: '7px',
-                          background: 'rgb(var(--surface))',
-                          border: '1px solid rgb(var(--accent2) / 0.4)',
-                          color: 'rgb(var(--accent2))',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0,
-                        }}
-                      >
-                        <Terminal size={14} />
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* 6. Bridge directly into DSA */}
-            <section style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 800, color: 'rgb(var(--mute))', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-                Where This Appears in DSA
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '0.8rem' }}>
-                {activeChapter.dsaBridges.map((bridge) => (
-                  <button
-                    key={bridge.dsaId}
-                    type="button"
-                    onClick={() => onLaunchDsa(bridge.dsaId)}
-                    className="ui-card curriculum-card"
-                    style={{
-                      textAlign: 'left',
-                      padding: '0.95rem 1.05rem',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '0.75rem',
-                    }}
-                  >
-                    <div>
-                      <div style={{ fontFamily: 'var(--font-hand)', fontSize: '15px', fontWeight: 700, color: 'rgb(var(--ink))' }}>
-                        {bridge.label}
-                      </div>
-                      <div style={{ fontSize: '12.5px', color: 'rgb(var(--sketch))', marginTop: '0.2rem' }}>
-                        {bridge.reason}
-                      </div>
-                    </div>
-                    <span
-                      style={{
-                        width: '30px',
-                        height: '30px',
-                        borderRadius: '7px',
-                        background: 'rgb(var(--active-bg))',
-                        color: 'rgb(var(--accent))',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0,
-                      }}
-                    >
-                      <ArrowRight size={15} />
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </section>
-
-            {/* 6. Prev / Next Chapter Footer */}
+            {/* 4. Prev / Next Chapter Footer */}
             <footer
               style={{
                 paddingTop: '1rem',

@@ -52,9 +52,9 @@ export const PwaBanner: React.FC = () => {
             <WifiOff size={15} />
           </div>
           <div>
-            <div style={{ fontSize: '12px', fontWeight: 700 }}>Offline Mode Active</div>
-            <div style={{ fontSize: '11px', color: 'rgb(var(--mute))' }}>
-              All 184 DSA stages and playlists are cached for offline practice.
+            <div style={{ fontSize: '12.5px', fontWeight: 700 }}>Offline Mode Active</div>
+            <div style={{ fontSize: '11.5px', color: 'rgb(var(--mute))' }}>
+              All 22 Visual Foundations and 184 DSA stages are cached for offline study.
             </div>
           </div>
         </div>
@@ -91,9 +91,9 @@ export const PwaBanner: React.FC = () => {
               <Laptop size={15} />
             </div>
             <div>
-              <div style={{ fontSize: '12px', fontWeight: 700 }}>Install Desktop / iPad App</div>
-              <div style={{ fontSize: '10.5px', color: 'rgb(var(--mute))' }}>
-                Study DSA offline on flights & commutes
+              <div style={{ fontSize: '12.5px', fontWeight: 700 }}>Install Fieldwork App</div>
+              <div style={{ fontSize: '11px', color: 'rgb(var(--mute))' }}>
+                Study visual labs and DSA stages offline anywhere
               </div>
             </div>
           </div>
