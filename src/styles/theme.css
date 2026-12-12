@@ -8,19 +8,19 @@
   --surface: 255 255 255;
   --surface-alt: 237 242 248;
   --ink: 15 23 42;
-  --sketch: 71 85 105;
-  --mute: 100 116 139;
+  --sketch: 62 76 96;
+  --mute: 82 97 118;
   --accent: 37 99 235;
   --accent2: 124 58 237;
 
   --idle-bg: 248 250 252;
   --active-bg: 239 246 255;
   --done-bg: 240 253 250;
-  --done-stroke: 13 148 136;
+  --done-stroke: 15 118 110;
   --dead-bg: 255 241 242;
-  --dead-stroke: 225 29 72;
+  --dead-stroke: 190 18 60;
   --gold-bg: 240 253 250;
-  --gold-stroke: 13 148 136;
+  --gold-stroke: 15 118 110;
   --read-bg: 245 243 255;
 }
 
@@ -30,8 +30,8 @@
   --surface: 22 29 43;
   --surface-alt: 30 40 59;
   --ink: 248 250 252;
-  --sketch: 148 163 184;
-  --mute: 100 116 139;
+  --sketch: 203 213 225;
+  --mute: 148 163 184;
   --accent: 59 130 246;
   --accent2: 167 139 250;
 
@@ -464,5 +464,54 @@ input[type='range'].scrubber::-webkit-slider-thumb:hover {
   }
   .coder-pane-scroll {
     overflow-y: visible;
+  }
+}
+
+/* Global Accessibility: Keyboard Focus Rings, Screen-Reader Helpers & Reduced Motion */
+:is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2.5px solid rgb(var(--accent));
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: -64px;
+  left: 16px;
+  z-index: 200;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgb(var(--accent));
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+  transition: top 140ms ease;
+}
+
+.skip-link:focus {
+  top: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

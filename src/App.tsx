@@ -56,8 +56,11 @@ const MockInterviewOverlay = React.lazy(() =>
 const PwaBanner = React.lazy(() =>
   import('./components/stage/PwaBanner').then((m) => ({ default: m.PwaBanner }))
 );
+const RoadmapView = React.lazy(() =>
+  import('./components/stage/RoadmapView').then((m) => ({ default: m.RoadmapView }))
+);
 
-type PageRoute = 'landing' | 'foundations' | 'dsa' | 'code' | 'design-system' | 'aptitude' | 'progress';
+type PageRoute = 'landing' | 'roadmap' | 'foundations' | 'dsa' | 'code' | 'design-system' | 'aptitude' | 'progress';
 
 interface QueryParams {
   step?: number;
@@ -93,8 +96,13 @@ function parseLocationPath(pathname: string): {
   dsaId?: string;
   foundationChapterId?: string;
   codeProblemId?: string;
+  roadmapTab?: 'dsa' | 'logic';
 } {
   const clean = pathname.replace(/\/+$/, '') || '/';
+  if (clean === '/roadmap' || clean.startsWith('/roadmap/')) {
+    const slug = clean.slice('/roadmap/'.length);
+    return { route: 'roadmap', roadmapTab: slug === 'logic' ? 'logic' : 'dsa' };
+  }
   if (clean === '/foundations' || clean.startsWith('/foundations/')) {
     const slug = clean.slice('/foundations/'.length);
     return { route: 'foundations', foundationChapterId: slug || undefined };
@@ -134,6 +142,9 @@ export const App: React.FC = () => {
   );
   const [selectedCodeProblemId, setSelectedCodeProblemId] = useState<string | undefined>(
     initialParsed.codeProblemId
+  );
+  const [selectedRoadmapTab, setSelectedRoadmapTab] = useState<'dsa' | 'logic'>(
+    initialParsed.roadmapTab ?? 'dsa'
   );
   const [selectedDsaId, setSelectedDsaId] = useState<string>(
     initialParsed.dsaId ?? DSA_PROBLEMS[0].id
@@ -241,6 +252,9 @@ export const App: React.FC = () => {
     const parsed = parseLocationPath(path);
     const q = parseQueryParams(search ? `?${search}` : '');
     setViewMode(parsed.route);
+    if (parsed.route === 'roadmap') {
+      setSelectedRoadmapTab(parsed.roadmapTab ?? 'dsa');
+    }
     if (parsed.route === 'foundations') {
       setSelectedFoundationChapterId(parsed.foundationChapterId);
     }
@@ -279,6 +293,9 @@ export const App: React.FC = () => {
       const parsed = parseLocationPath(window.location.pathname);
       const q = parseQueryParams(window.location.search);
       setViewMode(parsed.route);
+      if (parsed.route === 'roadmap') {
+        setSelectedRoadmapTab(parsed.roadmapTab ?? 'dsa');
+      }
       if (parsed.route === 'foundations') {
         setSelectedFoundationChapterId(parsed.foundationChapterId);
       }
@@ -374,6 +391,45 @@ export const App: React.FC = () => {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [viewMode, totalSteps]);
+
+  if (viewMode === 'roadmap') {
+    return (
+      <React.Suspense
+        fallback={
+          <div
+            style={{
+              height: '100vh',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '13px',
+              color: 'rgb(var(--mute))',
+            }}
+          >
+            Loading Structured DSA &amp; Logic Roadmap...
+          </div>
+        }
+      >
+        <RoadmapView
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+          onNavigate={navigateToPath}
+          onOpenSearch={() => setSearchOpen(true)}
+          initialTab={selectedRoadmapTab}
+        />
+        {searchOpen && (
+          <CommandPalette
+            open={searchOpen}
+            onClose={() => setSearchOpen(false)}
+            onSelect={selectItem}
+            onNavigate={navigateToPath}
+          />
+        )}
+        <PwaBanner />
+      </React.Suspense>
+    );
+  }
 
   if (viewMode === 'foundations') {
     return (
@@ -908,6 +964,17 @@ export const App: React.FC = () => {
                       style={{ width: '100%', justifyContent: 'flex-start', padding: '0.48rem 0.65rem' }}
                     >
                       <Home size={13} /> <span>Home</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStudioMenuOpen(false);
+                        navigateToPath('/roadmap');
+                      }}
+                      className="nav-link"
+                      style={{ width: '100%', justifyContent: 'flex-start', padding: '0.48rem 0.65rem' }}
+                    >
+                      <Code2 size={13} style={{ color: 'rgb(var(--done-stroke))' }} /> <span>DSA &amp; Logic Roadmap</span>
                     </button>
                     <button
                       type="button"

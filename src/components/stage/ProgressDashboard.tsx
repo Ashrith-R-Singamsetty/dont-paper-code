@@ -269,9 +269,12 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
               </span>
             </button>
 
-            <nav style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+            <nav style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }} aria-label="Primary studios">
               <button type="button" onClick={() => onNavigate('/')} className="nav-link">
                 Home
+              </button>
+              <button type="button" onClick={() => onNavigate('/roadmap')} className="nav-link">
+                Roadmap
               </button>
               <button type="button" onClick={() => onNavigate('/foundations')} className="nav-link">
                 Foundations

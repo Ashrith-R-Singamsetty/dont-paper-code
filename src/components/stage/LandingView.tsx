@@ -437,6 +437,9 @@ export const LandingView: React.FC<LandingViewProps> = ({
       `}</style>
 
       {/* Top Navigation Bar */}
+      <a href="#home-main" className="skip-link">
+        Skip to main content
+      </a>
       <header data-home-topbar className="fw-topbar">
         <div className="fw-topbar-inner">
           <div style={{ display: 'flex', alignItems: 'center', gap: '20px', minWidth: 0 }}>
@@ -477,8 +480,11 @@ export const LandingView: React.FC<LandingViewProps> = ({
             </button>
 
             <nav className="fw-nav-group" aria-label="Primary studios">
-              <button type="button" onClick={() => onNavigate('/')} className="fw-nav-pill active">
+              <button type="button" onClick={() => onNavigate('/')} className="fw-nav-pill active" aria-current="page">
                 Home
+              </button>
+              <button type="button" onClick={() => onNavigate('/roadmap')} className="fw-nav-pill">
+                Roadmap
               </button>
               <button type="button" onClick={() => onNavigate('/foundations')} className="fw-nav-pill">
                 Foundations
@@ -574,6 +580,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
         >
           {[
             { label: 'Home', path: '/' },
+            { label: 'Roadmap', path: '/roadmap' },
             { label: 'Foundations', path: '/foundations' },
             { label: 'DSA Patterns', path: '/dsa' },
             { label: 'Code Practice', path: '/code' },
@@ -596,7 +603,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
       )}
 
       {/* Main Content */}
-      <main className="fw-main">
+      <main id="home-main" tabIndex={-1} className="fw-main" style={{ outline: 'none' }}>
         {/* 2-Column Guided Hero */}
         <section data-home-hero className="fw-hero-grid">
           {/* Left Primary Hero Card */}
@@ -756,6 +763,21 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 <span>Code &amp; 22 Star Patterns</span>
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12.5px', fontWeight: 600 }}>
                   {codeDrillSolvedCount} / 80
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigate('/roadmap')}
+                className="fw-studio-pill-row"
+                style={{
+                  background: 'rgb(var(--surface-alt))',
+                  color: 'rgb(var(--ink))',
+                }}
+              >
+                <span>GFG DSA &amp; Logic Roadmap</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12.5px', fontWeight: 600 }}>
+                  591 items →
                 </span>
               </button>
             </div>
@@ -1092,6 +1114,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                     type="text"
                     value={quickFilter}
                     onChange={(e) => setQuickFilter(e.target.value)}
+                    aria-label={activeTab === 'dsa' ? 'Filter DSA patterns' : 'Filter 22 visual labs'}
                     placeholder={activeTab === 'dsa' ? 'Filter patterns...' : 'Filter 22 labs...'}
                     style={{
                       border: 'none',

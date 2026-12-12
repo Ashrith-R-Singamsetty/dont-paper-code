@@ -352,9 +352,12 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
               </span>
             </button>
 
-            <nav style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', overflowX: 'auto' }}>
+            <nav style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', overflowX: 'auto' }} aria-label="Primary studios">
               <button type="button" onClick={() => onNavigate('/')} className="nav-link">
                 Home
+              </button>
+              <button type="button" onClick={() => onNavigate('/roadmap')} className="nav-link">
+                Roadmap
               </button>
               <button
                 type="button"

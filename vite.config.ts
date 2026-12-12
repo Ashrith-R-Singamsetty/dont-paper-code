@@ -92,6 +92,9 @@ export default defineConfig({
           if (id.includes('aptitudeData')) {
             return 'curriculum-aptitude';
           }
+          if (id.includes('gfgCurriculum') || id.includes('RoadmapView')) {
+            return 'curriculum-gfg';
+          }
           if (id.includes('node_modules/lucide-react')) {
             return 'vendor-icons';
           }

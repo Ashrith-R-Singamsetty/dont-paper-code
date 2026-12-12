@@ -614,16 +614,19 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
 
         {/* Right: Calm Studio Navigation + Theme */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.25rem' }}>
-          <button type="button" onClick={() => onNavigate('/')} className="nav-link" style={{ fontSize: '12.5px', padding: '0.35rem 0.68rem' }}>
+          <button type="button" onClick={() => onNavigate('/')} className="nav-link" style={{ fontSize: '12.5px', padding: '0.35rem 0.65rem' }}>
             Home
           </button>
-          <button type="button" onClick={() => onNavigate('/foundations')} className="nav-link" style={{ fontSize: '12.5px', padding: '0.35rem 0.68rem' }}>
+          <button type="button" onClick={() => onNavigate('/roadmap')} className="nav-link" style={{ fontSize: '12.5px', padding: '0.35rem 0.65rem' }}>
+            Roadmap
+          </button>
+          <button type="button" onClick={() => onNavigate('/foundations')} className="nav-link" style={{ fontSize: '12.5px', padding: '0.35rem 0.65rem' }}>
             Foundations
           </button>
-          <button type="button" onClick={() => onNavigate('/dsa')} className="nav-link" style={{ fontSize: '12.5px', padding: '0.35rem 0.68rem' }}>
+          <button type="button" onClick={() => onNavigate('/dsa')} className="nav-link" style={{ fontSize: '12.5px', padding: '0.35rem 0.65rem' }}>
             DSA
           </button>
-          <button type="button" onClick={() => onNavigate('/aptitude')} className="nav-link" style={{ fontSize: '12.5px', padding: '0.35rem 0.68rem' }}>
+          <button type="button" onClick={() => onNavigate('/aptitude')} className="nav-link" style={{ fontSize: '12.5px', padding: '0.35rem 0.65rem' }}>
             Aptitude
           </button>
           <button

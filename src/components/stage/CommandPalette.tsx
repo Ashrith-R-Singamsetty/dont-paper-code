@@ -98,8 +98,37 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, o
 
         {/* Results List */}
         <div style={{ maxHeight: '380px', overflowY: 'auto', padding: '0.6rem' }}>
-          {onNavigate && (!q || 'code arena c++ java python compiler scratchpad leetcode star patterns oop foundations'.includes(q)) && (
+          {onNavigate && (!q || 'roadmap gfg geeksforgeeks logic building syllabus dsa tutorial code arena c++ java python compiler scratchpad leetcode star patterns oop foundations'.includes(q)) && (
             <div style={{ marginBottom: '0.6rem', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  onNavigate('/roadmap');
+                  onClose();
+                }}
+                style={{
+                  width: '100%',
+                  textAlign: 'left',
+                  padding: '0.52rem 0.68rem',
+                  borderRadius: '10px',
+                  background: 'rgb(var(--active-bg))',
+                  border: '1px solid rgb(var(--accent) / 0.35)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '0.5rem',
+                }}
+              >
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: '13px', color: 'rgb(var(--ink))' }}>
+                    Structured DSA &amp; Logic Building Roadmap (591 Curated Items)
+                  </div>
+                  <div style={{ fontSize: '11.5px', color: 'rgb(var(--sketch))' }}>
+                    8 DSA stages (26 topics · 541 items) + 50 Logic Building problems with progress checkboxes
+                  </div>
+                </div>
+                <span className="ui-chip" style={{ color: 'rgb(var(--accent))', fontWeight: 700 }}>/roadmap</span>
+              </button>
               <button
                 type="button"
                 onClick={() => {
