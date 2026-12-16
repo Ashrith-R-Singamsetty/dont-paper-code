@@ -59,10 +59,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, o
         style={{
           width: '100%',
           maxWidth: '580px',
-          background: 'rgb(var(--surface))',
-          border: '1px solid rgb(var(--ink) / 0.12)',
-          borderRadius: '18px',
-          boxShadow: '0 20px 48px -12px rgb(var(--ink) / 0.25)',
+          background: 'var(--paper-raised)',
+          border: '1px solid var(--line-strong)',
+          borderRadius: 'var(--r-card)',
+          boxShadow: 'var(--shadow-pop)',
           overflow: 'hidden',
         }}
       >

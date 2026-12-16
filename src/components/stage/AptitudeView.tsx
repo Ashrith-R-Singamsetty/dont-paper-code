@@ -10,6 +10,7 @@ import {
   AptitudeQuestion,
   drawMockQuestions,
 } from '../../data/aptitudeData';
+import { BrandLogo } from './BrandLogo';
 
 interface AptitudeViewProps {
   theme: 'light' | 'dark';
@@ -244,34 +245,13 @@ export const AptitudeView: React.FC<AptitudeViewProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '1.75rem' }}>
             <button
               onClick={onNavigateHome}
+              aria-label="Field Lab Home"
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '0.6rem',
-                fontFamily: 'var(--font-hand)',
-                fontWeight: 800,
-                fontSize: '15px',
-                letterSpacing: '-0.02em',
               }}
             >
-              <span
-                style={{
-                  width: '30px',
-                  height: '30px',
-                  borderRadius: '9px',
-                  background: 'rgb(var(--accent))',
-                  color: '#ffffff',
-                  display: 'grid',
-                  placeItems: 'center',
-                  fontFamily: 'var(--font-hand)',
-                  fontSize: '12px',
-                  fontWeight: 800,
-                  letterSpacing: '-0.02em',
-                }}
-              >
-                FW
-              </span>
-              <span style={{ fontSize: '16.5px', letterSpacing: '-0.025em' }}>Fieldwork</span>
+              <BrandLogo />
             </button>
 
             <nav
@@ -326,15 +306,11 @@ export const AptitudeView: React.FC<AptitudeViewProps> = ({
 
             <button
               onClick={() => setViewMode(viewMode === 'history' ? 'landing' : 'history')}
+              className="cc-btn-outline"
               style={{
-                padding: '0.42rem 0.95rem',
-                borderRadius: '999px',
-                border: '1px solid rgb(var(--ink) / 0.14)',
-                background:
-                  viewMode === 'history' ? 'rgb(var(--active-bg))' : 'rgb(var(--surface))',
-                color: viewMode === 'history' ? 'rgb(var(--accent))' : 'rgb(var(--ink))',
+                height: '36px',
+                padding: '0 13px',
                 fontSize: '12.5px',
-                fontWeight: 600,
               }}
             >
               Past attempts ({pastAttempts.length})
@@ -1191,21 +1167,7 @@ export const AptitudeView: React.FC<AptitudeViewProps> = ({
             >
               {/* Hero Left Copy */}
               <div>
-                <span
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    padding: '5px 12px',
-                    borderRadius: '999px',
-                    background: 'rgb(var(--done-bg))',
-                    color: 'rgb(var(--done-stroke))',
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '11px',
-                    fontWeight: 700,
-                    letterSpacing: '0.06em',
-                    textTransform: 'uppercase',
-                  }}
-                >
+                <span className="algo-tag-coral">
                   Timed Exam Practice
                 </span>
                 <h1

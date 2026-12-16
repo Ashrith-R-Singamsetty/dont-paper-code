@@ -1,49 +1,144 @@
 :root {
-  --font-hand: 'Plus Jakarta Sans', 'DM Sans', system-ui, sans-serif;
-  --font-sketch: 'DM Sans', system-ui, -apple-system, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-hand: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sketch: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
-  /* Direction 2: Daylight Tactile Lab (Light-First Porcelain + Cobalt / Teal / Violet) */
-  --paper: 245 247 251;
-  --surface: 255 255 255;
-  --surface-alt: 237 242 248;
-  --ink: 15 23 42;
-  --sketch: 62 76 96;
-  --mute: 82 97 118;
-  --accent: 37 99 235;
-  --accent2: 124 58 237;
+  color-scheme: light;
 
-  --idle-bg: 248 250 252;
-  --active-bg: 239 246 255;
-  --done-bg: 240 253 250;
-  --done-stroke: 15 118 110;
-  --dead-bg: 255 241 242;
-  --dead-stroke: 190 18 60;
-  --gold-bg: 240 253 250;
-  --gold-stroke: 15 118 110;
-  --read-bg: 245 243 255;
+  /* Exact byte-sized-algorithms.vercel.app Light Tokens (Warm Paper + Terracotta Coral) */
+  --page: #f7f4ee;
+  --paper-hex: #f7f4ee;
+  --paper-raised: #f9f7f2;
+  --paper-sunk: #e9e3da;
+  --paper-sunk-strong: #e1dbd2;
+  --line: #dfdbd2;
+  --line-soft: #e7e3db;
+  --line-strong: #cfc9bf;
+  --ink-hex: #2a2b2f;
+  --ink-2: #434247;
+  --ink-3: #6a6762;
+  --ink-4: #a5a19a;
+
+  --coral: #e2705a;
+  --coral-deep: #d6624b;
+  --coral-300: #f3bcae;
+  --coral-200: #f7cec0;
+  --coral-100: #fae0d6;
+  --coral-50: #fcece5;
+  --coral-ink: #7c2717;
+  --on-coral: #ffffff;
+
+  --code-bg: #2d2e32;
+  --code-fg: #e9e6e0;
+  --code-dim: #a3a7b8;
+  --code-gutter: #7c7e87;
+  --code-kw: #f08a6d;
+  --code-str: #e6c477;
+  --code-type: #93cfc6;
+
+  --r-card: 14px;
+  --r-ctl: 8px;
+  --r-chip: 7px;
+
+  --shadow-card: 0 1px 0 #ffffffbf inset, 0 1px 2px #4a3a280a, 0 6px 14px -8px #4a3a281f;
+  --shadow-ctl: 0 1px 0 #ffffffcc inset, 0 1px 2px #4a3a280d;
+  --shadow-coral: 0 1px 0 #ffffff38 inset, 0 1px 2px #a03c2847, 0 4px 10px -4px #d45f4873;
+  --shadow-pop: 0 1px 0 #ffffffbf inset, 0 2px 4px #4a3a280f, 0 30px 60px -22px #4a3a2873;
+  --hover: #2b2c300d;
+  --veil: #e9e3da9e;
+  --stage: #f9f7f2;
+  --grid-line: #d2cabd;
+  --brand-tile: #2a2b2f;
+  --brand-line: #f7f4ee;
+  --lab-chip-bg: #f7cec0;
+  --lab-chip-fg: #7c2717;
+
+  /* RGB channels mapped 1:1 to exact tokens so existing rgb(var(--x) / alpha) rules inherit automatically */
+  --paper: 247 244 238;
+  --surface: 249 247 242;
+  --surface-alt: 233 227 218;
+  --ink: 42 43 47;
+  --sketch: 67 66 71;
+  --mute: 106 103 98;
+  --accent: 226 112 90;
+  --accent2: 158 107 34;
+
+  --idle-bg: 249 247 242;
+  --active-bg: 252 236 229;
+  --done-bg: 236 245 243;
+  --done-stroke: 44 122 113;
+  --dead-bg: 251 233 231;
+  --dead-stroke: 185 56 41;
+  --gold-bg: 247 241 227;
+  --gold-stroke: 158 107 34;
+  --read-bg: 250 224 214;
 }
 
 :root[data-theme='dark'] {
-  /* Midnight Navy Dark Mode (Zero Burnt Orange) */
-  --paper: 15 20 30;
-  --surface: 22 29 43;
-  --surface-alt: 30 40 59;
-  --ink: 248 250 252;
-  --sketch: 203 213 225;
-  --mute: 148 163 184;
-  --accent: 59 130 246;
-  --accent2: 167 139 250;
+  color-scheme: dark;
 
-  --idle-bg: 22 29 43;
-  --active-bg: 24 38 66;
-  --done-bg: 15 44 43;
-  --done-stroke: 20 184 166;
-  --dead-bg: 50 20 32;
-  --dead-stroke: 251 113 133;
-  --gold-bg: 15 44 43;
-  --gold-stroke: 20 184 166;
-  --read-bg: 38 29 66;
+  /* Exact byte-sized-algorithms.vercel.app Dark Tokens (Obsidian Charcoal + Warm Coral) */
+  --page: #0b0c0e;
+  --paper-hex: #141518;
+  --paper-raised: #1a1b1f;
+  --paper-sunk: #24262b;
+  --paper-sunk-strong: #2e3036;
+  --line: #26282d;
+  --line-soft: #1f2125;
+  --line-strong: #383b42;
+  --ink-hex: #f2f0eb;
+  --ink-2: #c8c5bf;
+  --ink-3: #908d87;
+  --ink-4: #66645f;
+
+  --coral: #e8694e;
+  --coral-deep: #f07a5f;
+  --coral-300: #94402e;
+  --coral-200: #6e2f21;
+  --coral-100: #4c2219;
+  --coral-50: #271612;
+  --coral-ink: #f6ab98;
+  --on-coral: #ffffff;
+
+  --code-bg: #101114;
+  --code-fg: #e9e6e0;
+  --code-dim: #9da1b0;
+  --code-gutter: #6c6e77;
+  --code-kw: #f08a6d;
+  --code-str: #e6c477;
+  --code-type: #93cfc6;
+
+  --shadow-card: 0 1px 0 #ffffff09 inset, 0 10px 24px -14px #000000b3;
+  --shadow-ctl: 0 1px 0 #ffffff0d inset, 0 1px 2px #00000066;
+  --shadow-coral: 0 1px 0 #ffffff2e inset, 0 1px 2px #00000080, 0 6px 16px -6px #e8694e80;
+  --shadow-pop: 0 1px 0 #ffffff0d inset, 0 0 0 1px #00000080, 0 30px 70px -20px #000000d9;
+  --hover: #ffffff0f;
+  --veil: #060708a8;
+  --stage: #0f1012;
+  --grid-line: #212327;
+  --brand-tile: #202226;
+  --brand-line: #f2f0eb;
+  --lab-chip-bg: #e8694e;
+  --lab-chip-fg: #1c0d09;
+
+  --paper: 11 12 14;
+  --surface: 20 21 24;
+  --surface-alt: 26 27 31;
+  --ink: 242 240 235;
+  --sketch: 200 197 191;
+  --mute: 144 141 135;
+  --accent: 232 105 78;
+  --accent2: 230 196 119;
+
+  --idle-bg: 26 27 31;
+  --active-bg: 39 22 18;
+  --done-bg: 19 38 36;
+  --done-stroke: 147 207 198;
+  --dead-bg: 43 21 20;
+  --dead-stroke: 240 138 109;
+  --gold-bg: 36 31 20;
+  --gold-stroke: 230 196 119;
+  --read-bg: 42 26 22;
 }
 
 * {
@@ -56,9 +151,11 @@ html,
 body,
 #root {
   min-height: 100vh;
-  background-color: rgb(var(--paper));
-  color: rgb(var(--ink));
+  background-color: var(--page);
+  color: var(--ink-hex);
   font-family: var(--font-sketch);
+  font-size: 15px;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   transition: background-color 180ms ease, color 180ms ease;
 }
@@ -77,108 +174,175 @@ button {
   border: none;
 }
 
-/* Tactile Elevated Surfaces (Replacing heavy sketch-border chrome) */
-.sketch-border {
-  border: 1px solid rgb(var(--ink) / 0.09);
-  border-radius: 16px;
-  background: rgb(var(--surface));
-  box-shadow: 0 4px 18px rgb(var(--ink) / 0.045);
+/* Exact Algo Lab Tactile Cards (14px radius, 1px warm border, top specular inset shadow) */
+.sketch-border,
+.ui-card {
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--paper-raised);
+  box-shadow: var(--shadow-card);
 }
 
-:root[data-theme='dark'] .sketch-border {
-  border-color: rgb(var(--ink) / 0.11);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.32);
+:root[data-theme='dark'] .sketch-border,
+:root[data-theme='dark'] .ui-card {
+  background: var(--paper-hex);
 }
 
 .sketch-border-soft {
-  border: 1px solid rgb(var(--ink) / 0.08);
-  border-radius: 12px;
-  box-shadow: 0 1px 4px rgb(var(--ink) / 0.03);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper-raised);
+  box-shadow: var(--shadow-ctl);
 }
 
 :root[data-theme='dark'] .sketch-border-soft {
-  border-color: rgb(var(--ink) / 0.1);
-  box-shadow: none;
+  background: var(--paper-raised);
 }
 
-.ui-card {
-  border: 1px solid rgb(var(--ink) / 0.08);
-  border-radius: 14px;
-  background: rgb(var(--surface));
-  box-shadow: 0 2px 12px rgb(var(--ink) / 0.035);
-}
-
-:root[data-theme='dark'] .ui-card {
-  border-color: rgb(var(--ink) / 0.1);
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
-}
-
+/* Algo Lab Tag / Chip (7px radius, crisp mono) */
 .ui-chip {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  border: 1px solid rgb(var(--ink) / 0.11);
-  border-radius: 999px;
-  background: rgb(var(--surface));
-  padding: 0.2rem 0.65rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-chip);
+  background: var(--paper-raised);
+  padding: 0.22rem 0.62rem;
   font-family: var(--font-mono);
   font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-2);
 }
 
+.algo-tag-coral {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 6px;
+  height: 22px;
+  padding: 0 8px;
+  background: var(--coral-100);
+  border: 1px solid var(--coral-300);
+  color: var(--coral-ink);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+/* Exact Algo Lab Notice Box */
+.algo-notice {
+  border-radius: 10px;
+  border: 1px solid var(--coral-300);
+  background: var(--coral-50);
+  padding: 12px 14px;
+  color: var(--ink-2);
+}
+
+/* Exact Algo Lab Dark Slate Code Container */
+.algo-code-panel {
+  border-radius: 10px;
+  background: var(--code-bg);
+  color: var(--code-fg);
+  border: 1px solid var(--line);
+  padding: 12px 14px;
+  font-family: var(--font-mono);
+}
+
+/* Subtle Isometric/Dot Stage Surface */
+.algo-stage-canvas {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background-color: var(--stage);
+  background-image:
+    linear-gradient(30deg, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(150deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 36px 21px;
+}
+
+:root[data-theme='light'] .algo-stage-canvas {
+  background-image:
+    linear-gradient(30deg, rgba(210, 202, 189, 0.35) 1px, transparent 1px),
+    linear-gradient(150deg, rgba(210, 202, 189, 0.35) 1px, transparent 1px);
+}
+
+:root[data-theme='dark'] .algo-stage-canvas {
+  background-image:
+    linear-gradient(30deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+}
+
+/* Exact Algo Lab Bevelled Coral Primary Button (8px radius + specular inset highlight) */
 .cc-btn-solid {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.68rem 1.35rem;
-  font-weight: 600;
-  font-size: 0.9rem;
-  border-radius: 999px;
-  background: rgb(var(--accent));
-  color: #ffffff;
-  box-shadow: 0 4px 14px rgb(var(--accent) / 0.24);
-  transition: transform 150ms ease, opacity 150ms ease, box-shadow 150ms ease;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  font-weight: 650;
+  font-size: 14px;
+  letter-spacing: -0.012em;
+  border-radius: var(--r-ctl);
+  border: 1px solid var(--coral);
+  background: var(--coral);
+  color: var(--on-coral);
+  box-shadow: var(--shadow-coral);
+  transition: background-color 140ms ease, transform 120ms ease, box-shadow 140ms ease;
+  white-space: nowrap;
 }
 
 .cc-btn-solid:hover {
-  transform: translateY(-1px);
-  opacity: 0.96;
-  box-shadow: 0 6px 18px rgb(var(--accent) / 0.32);
+  background: var(--coral-deep);
 }
 
+.cc-btn-solid:disabled {
+  border-color: var(--line-strong);
+  background: var(--paper-sunk);
+  color: var(--ink-3);
+  box-shadow: none;
+  cursor: default;
+}
+
+/* Exact Algo Lab Bevelled Secondary Control Button (8px radius) */
 .cc-btn-outline {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.65rem 1.25rem;
-  font-weight: 600;
-  font-size: 0.9rem;
-  border-radius: 999px;
-  border: 1px solid rgb(var(--ink) / 0.14);
-  background: rgb(var(--surface));
-  color: rgb(var(--ink));
-  transition: all 150ms ease;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  font-weight: 620;
+  font-size: 14px;
+  letter-spacing: -0.012em;
+  border-radius: var(--r-ctl);
+  border: 1px solid var(--line-strong);
+  background: var(--paper-hex);
+  color: var(--ink-hex);
+  box-shadow: var(--shadow-ctl);
+  transition: background-color 140ms ease, border-color 140ms ease;
+  white-space: nowrap;
 }
 
 .cc-btn-outline:hover {
-  border-color: rgb(var(--accent) / 0.5);
-  background: rgb(var(--active-bg));
-  color: rgb(var(--accent));
-  transform: translateY(-1px);
+  background: var(--paper-raised);
+  border-color: var(--ink-4);
 }
 
-/* Tactile Pill Navigation Styles */
+/* Exact Algo Lab Top Navigation Items (8px radius, solid coral active with bevel shadow) */
 .nav-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.4rem 0.85rem;
-  font-size: 13.5px;
-  font-weight: 600;
-  border-radius: 999px;
-  color: rgb(var(--sketch));
-  transition: all 140ms ease;
+  gap: 8px;
+  height: 38px;
+  padding: 0 13px;
+  font-size: 14.2px;
+  font-weight: 650;
+  letter-spacing: -0.012em;
+  border-radius: var(--r-ctl);
+  color: var(--ink-hex);
+  transition: background-color 140ms ease, color 140ms ease;
   text-decoration: none;
   background: transparent;
   border: 1px solid transparent;
@@ -187,86 +351,90 @@ button {
 }
 
 .nav-link:hover {
-  color: rgb(var(--ink));
-  background: rgb(var(--surface-alt));
+  background: var(--hover);
 }
 
 .nav-link.active {
-  color: rgb(var(--accent));
-  background: rgb(var(--active-bg));
-  border-color: rgb(var(--accent) / 0.22);
+  background: var(--coral);
+  color: var(--on-coral);
+  border-color: var(--coral);
+  box-shadow: var(--shadow-coral);
+  padding: 0 16px;
 }
 
+.nav-link.active:hover {
+  background: var(--coral-deep);
+}
+
+/* Exact Algo Lab Search Button (8px bevelled control) */
 .nav-search-btn {
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.65rem;
-  padding: 0.42rem 0.9rem;
-  font-size: 12.5px;
-  color: rgb(var(--mute));
-  background: rgb(var(--surface-alt));
-  border: 1px solid rgb(var(--ink) / 0.08);
-  border-radius: 999px;
-  transition: all 140ms ease;
+  gap: 10px;
+  height: 38px;
+  padding: 0 10px 0 13px;
+  font-size: 13.5px;
+  color: var(--ink-3);
+  background: var(--paper-raised);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-ctl);
+  box-shadow: var(--shadow-ctl);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
   min-width: 190px;
   cursor: pointer;
 }
 
 .nav-search-btn:hover {
-  color: rgb(var(--ink));
-  background: rgb(var(--surface));
-  border-color: rgb(var(--accent) / 0.35);
-  box-shadow: 0 2px 8px rgb(var(--ink) / 0.05);
+  color: var(--ink-hex);
+  border-color: var(--ink-4);
 }
 
+/* Exact Algo Lab Square Bevelled Icon Control (38x38, 8px radius) */
 .nav-icon-btn {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 999px;
-  color: rgb(var(--sketch));
-  background: rgb(var(--surface));
-  border: 1px solid rgb(var(--ink) / 0.1);
-  transition: all 140ms ease;
+  border-radius: var(--r-ctl);
+  color: var(--ink-hex);
+  background: var(--paper-hex);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-ctl);
+  transition: background-color 140ms ease, border-color 140ms ease;
   cursor: pointer;
 }
 
 .nav-icon-btn:hover {
-  color: rgb(var(--ink));
-  background: rgb(var(--surface-alt));
-  border-color: rgb(var(--accent) / 0.35);
+  background: var(--paper-raised);
+  border-color: var(--ink-4);
 }
 
+/* Exact Algo Lab Status Chip */
 .status-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.38rem;
-  padding: 0.34rem 0.78rem;
-  border-radius: 999px;
+  gap: 6px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: var(--r-ctl);
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
-  border: 1px solid rgb(var(--done-stroke) / 0.25);
-  background: rgb(var(--done-bg));
-  color: rgb(var(--done-stroke));
+  border: 1px solid var(--line-strong);
+  background: var(--paper-hex);
+  color: var(--ink-2);
+  box-shadow: var(--shadow-ctl);
 }
 
 .curriculum-card {
-  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .curriculum-card:hover {
-  border-color: rgb(var(--accent) / 0.35);
-  box-shadow: 0 8px 24px rgb(var(--ink) / 0.06);
+  border-color: var(--coral-300);
   transform: translateY(-1px);
-}
-
-:root[data-theme='dark'] .curriculum-card:hover {
-  border-color: rgb(var(--accent) / 0.45);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
 /* Custom Scrubber Range Input */
@@ -275,7 +443,7 @@ input[type='range'].scrubber {
   appearance: none;
   width: 100%;
   height: 5px;
-  background: rgb(var(--ink) / 0.12);
+  background: var(--paper-sunk);
   border-radius: 999px;
   outline: none;
   cursor: pointer;
@@ -284,41 +452,42 @@ input[type='range'].scrubber {
 input[type='range'].scrubber::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
-  background: rgb(var(--accent));
-  border: 2.5px solid rgb(var(--surface));
-  box-shadow: 0 0 0 1.5px rgb(var(--accent) / 0.45);
+  background: var(--coral);
+  border: 2.5px solid var(--paper-raised);
+  box-shadow: var(--shadow-coral);
   cursor: grab;
   transition: transform 120ms ease;
 }
 
 input[type='range'].scrubber::-webkit-slider-thumb:hover {
-  transform: scale(1.18);
+  transform: scale(1.15);
 }
 
-/* Code Highlighting Bar */
+/* Code Highlighting Bar (Inside Dark Slate Pseudocode Panel) */
 .code-line {
   display: flex;
   align-items: baseline;
   gap: 0.75rem;
   padding: 0.24rem 0.7rem;
-  border-radius: 7px;
-  border-left: 3px solid transparent;
+  border-radius: 6px;
+  border-left: 2.5px solid transparent;
   font-family: var(--font-mono);
   font-size: 12.5px;
   line-height: 1.65;
-  transition: background-color 180ms ease, border-color 180ms ease;
+  color: var(--code-fg);
+  transition: background-color 160ms ease, border-color 160ms ease;
 }
 
 .code-line-active {
-  background-color: rgb(var(--active-bg));
-  border-left-color: rgb(var(--accent));
+  background-color: rgba(232, 105, 78, 0.18);
+  border-left-color: var(--coral);
+  color: #ffffff;
   font-weight: 600;
 }
 
-/* Animations */
 @keyframes pulse-soft {
   0%,
   100% {
@@ -330,7 +499,7 @@ input[type='range'].scrubber::-webkit-slider-thumb:hover {
 }
 
 .cell-transition {
-  transition: all 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: all 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Scrollbar styling */
@@ -344,28 +513,28 @@ input[type='range'].scrubber::-webkit-slider-thumb:hover {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgb(var(--ink) / 0.16);
+  background: var(--line-strong);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgb(var(--ink) / 0.28);
+  background: var(--ink-4);
 }
 
-/* Workspace Layout Grid — Fixed 100vh Non-Scrolling Studio Viewport */
+/* Workspace Layout Grid — Fixed 100vh Algo Lab Studio Shell */
 .app-shell {
   display: flex;
   height: 100vh;
   width: 100vw;
   overflow: hidden;
-  background: rgb(var(--paper));
+  background: var(--page);
 }
 
 .sidebar {
-  width: 256px;
+  width: 264px;
   flex-shrink: 0;
-  border-right: 1px solid rgb(var(--ink) / 0.08);
-  background: rgb(var(--surface));
+  border-right: 1px solid var(--line);
+  background: var(--page);
   display: flex;
   flex-direction: column;
   height: 100vh;
@@ -390,8 +559,8 @@ input[type='range'].scrubber::-webkit-slider-thumb:hover {
 
 .stage-split {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(330px, 0.9fr);
-  gap: 1.2rem;
+  grid-template-columns: minmax(0, 1.48fr) minmax(330px, 0.92fr);
+  gap: 14px;
   flex: 1;
   align-items: start;
 }
@@ -403,15 +572,15 @@ input[type='range'].scrubber::-webkit-slider-thumb:hover {
   .sidebar {
     position: fixed;
     z-index: 40;
-    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+    box-shadow: var(--shadow-pop);
   }
 }
 
 /* Foundations Visual Studio Layout */
 .foundations-grid {
   display: grid;
-  grid-template-columns: 276px minmax(0, 1fr);
-  gap: 1.75rem;
+  grid-template-columns: 272px minmax(0, 1fr);
+  gap: 20px;
   align-items: start;
 }
 
@@ -445,9 +614,9 @@ input[type='range'].scrubber::-webkit-slider-thumb:hover {
 .coder-workspace {
   display: grid;
   grid-template-columns: minmax(320px, 0.92fr) minmax(0, 1.28fr);
-  gap: 0.9rem;
+  gap: 14px;
   height: calc(100vh - 60px);
-  padding: 0.9rem 1.15rem;
+  padding: 12px 16px;
   overflow: hidden;
 }
 
@@ -469,7 +638,7 @@ input[type='range'].scrubber::-webkit-slider-thumb:hover {
 
 /* Global Accessibility: Keyboard Focus Rings, Screen-Reader Helpers & Reduced Motion */
 :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2.5px solid rgb(var(--accent));
+  outline: 2.5px solid var(--coral);
   outline-offset: 2px;
 }
 
@@ -491,13 +660,13 @@ input[type='range'].scrubber::-webkit-slider-thumb:hover {
   left: 16px;
   z-index: 200;
   padding: 10px 16px;
-  border-radius: 999px;
-  background: rgb(var(--accent));
+  border-radius: var(--r-ctl);
+  background: var(--coral);
   color: #ffffff;
   font-size: 13.5px;
   font-weight: 700;
   text-decoration: none;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+  box-shadow: var(--shadow-coral);
   transition: top 140ms ease;
 }
 

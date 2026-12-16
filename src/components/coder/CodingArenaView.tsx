@@ -37,6 +37,7 @@ import {
   RawExecuteResponse,
 } from '../../services/codeExecution/types';
 import { CodeEditor } from './CodeEditor';
+import { BrandLogo } from '../stage/BrandLogo';
 
 export interface CodingArenaViewProps {
   theme: 'light' | 'dark';
@@ -301,18 +302,16 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
 
   return (
     <div style={{ minHeight: '100vh', background: 'rgb(var(--paper))', color: 'rgb(var(--ink))', display: 'flex', flexDirection: 'column' }}>
-      {/* Unified 3-Zone Fieldwork IDE Header */}
+      {/* Unified 3-Zone Algo Lab IDE Header */}
       <header
         style={{
           position: 'sticky',
           top: 0,
           zIndex: 35,
           height: '60px',
-          background: 'rgb(var(--surface) / 0.94)',
-          backdropFilter: 'blur(14px)',
-          WebkitBackdropFilter: 'blur(14px)',
-          borderBottom: '1px solid rgb(var(--ink) / 0.08)',
-          padding: '0 1.25rem',
+          background: 'var(--page)',
+          borderBottom: '1px solid var(--line)',
+          padding: '0 1.15rem',
           display: 'grid',
           gridTemplateColumns: '1fr auto 1fr',
           alignItems: 'center',
@@ -324,27 +323,11 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('/')}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}
-            title="Back to Fieldwork Home"
+            style={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}
+            title="Back to Field Lab Home"
+            aria-label="Back to Field Lab Home"
           >
-            <span
-              style={{
-                width: '30px',
-                height: '30px',
-                borderRadius: '9px',
-                background: 'rgb(var(--accent))',
-                color: '#ffffff',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontFamily: 'var(--font-hand)',
-                fontWeight: 800,
-                fontSize: '12px',
-                letterSpacing: '-0.02em',
-              }}
-            >
-              FW
-            </span>
+            <BrandLogo compact />
           </button>
 
           {/* Problem Picker Dropdown */}
@@ -599,10 +582,9 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
               onClick={() => handleRun('submit')}
               className="cc-btn-solid"
               style={{
-                padding: '0.36rem 0.92rem',
+                height: '34px',
+                padding: '0 14px',
                 fontSize: '12.5px',
-                background: 'rgb(var(--done-stroke))',
-                color: '#fff',
                 opacity: running ? 0.6 : 1,
               }}
             >
@@ -874,9 +856,9 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
                   alignItems: 'center',
                   gap: '2px',
                   padding: '3px',
-                  borderRadius: '999px',
-                  background: 'rgb(var(--paper))',
-                  border: '1px solid rgb(var(--ink) / 0.1)',
+                  borderRadius: 'var(--r-ctl)',
+                  background: 'var(--page)',
+                  border: '1px solid var(--line-strong)',
                 }}
               >
                 {LANGUAGES.map((lang) => {
@@ -887,13 +869,13 @@ export const CodingArenaView: React.FC<CodingArenaViewProps> = ({
                       type="button"
                       onClick={() => handleLanguageChange(lang)}
                       style={{
-                        padding: '0.26rem 0.78rem',
-                        borderRadius: '999px',
+                        padding: '0.26rem 0.72rem',
+                        borderRadius: '6px',
                         fontFamily: 'var(--font-mono)',
                         fontSize: '11.5px',
                         fontWeight: active ? 700 : 500,
-                        background: active ? 'rgb(var(--active-bg))' : 'transparent',
-                        color: active ? 'rgb(var(--accent))' : 'rgb(var(--mute))',
+                        background: active ? 'var(--coral)' : 'transparent',
+                        color: active ? '#ffffff' : 'var(--ink-3)',
                         transition: 'all 140ms ease',
                       }}
                     >

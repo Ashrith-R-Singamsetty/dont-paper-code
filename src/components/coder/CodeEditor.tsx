@@ -38,24 +38,14 @@ function getLangExtension(language: CodeLanguage) {
   }
 }
 
-const lightHighlight = HighlightStyle.define([
-  { tag: [tags.keyword, tags.controlKeyword, tags.operatorKeyword], color: '#2563eb', fontWeight: '700' },
-  { tag: [tags.typeName, tags.className, tags.namespace], color: '#7c3aed', fontWeight: '600' },
-  { tag: [tags.function(tags.variableName), tags.function(tags.propertyName)], color: '#0d9488', fontWeight: '600' },
-  { tag: [tags.string, tags.special(tags.string)], color: '#059669' },
-  { tag: [tags.number, tags.bool, tags.null], color: '#d97706' },
-  { tag: [tags.comment, tags.lineComment, tags.blockComment], color: '#64748b', fontStyle: 'italic' },
-  { tag: [tags.operator, tags.punctuation], color: '#334155' },
-]);
-
-const darkHighlight = HighlightStyle.define([
-  { tag: [tags.keyword, tags.controlKeyword, tags.operatorKeyword], color: '#60a5fa', fontWeight: '700' },
-  { tag: [tags.typeName, tags.className, tags.namespace], color: '#c4b5fd', fontWeight: '600' },
-  { tag: [tags.function(tags.variableName), tags.function(tags.propertyName)], color: '#2dd4bf', fontWeight: '600' },
-  { tag: [tags.string, tags.special(tags.string)], color: '#6ee7b7' },
-  { tag: [tags.number, tags.bool, tags.null], color: '#fcd34d' },
-  { tag: [tags.comment, tags.lineComment, tags.blockComment], color: '#64748b', fontStyle: 'italic' },
-  { tag: [tags.operator, tags.punctuation], color: '#cbd5e1' },
+const algoCodeHighlight = HighlightStyle.define([
+  { tag: [tags.keyword, tags.controlKeyword, tags.operatorKeyword], color: '#f08a6d', fontWeight: '700' },
+  { tag: [tags.typeName, tags.className, tags.namespace], color: '#93cfc6', fontWeight: '600' },
+  { tag: [tags.function(tags.variableName), tags.function(tags.propertyName)], color: '#93cfc6', fontWeight: '600' },
+  { tag: [tags.string, tags.special(tags.string)], color: '#e6c477' },
+  { tag: [tags.number, tags.bool, tags.null], color: '#f3bcae' },
+  { tag: [tags.comment, tags.lineComment, tags.blockComment], color: '#9da1b0', fontStyle: 'italic' },
+  { tag: [tags.operator, tags.punctuation], color: '#c8c5bf' },
 ]);
 
 function buildThemeExtension(theme: 'light' | 'dark', fontSize: number) {
@@ -65,8 +55,8 @@ function buildThemeExtension(theme: 'light' | 'dark', fontSize: number) {
       {
         '&': {
           height: '100%',
-          backgroundColor: 'rgb(var(--paper))',
-          color: 'rgb(var(--ink))',
+          backgroundColor: isDark ? '#101114' : '#2d2e32',
+          color: '#e9e6e0',
           fontSize: `${fontSize}px`,
           fontFamily: 'var(--font-mono)',
         },
@@ -77,36 +67,36 @@ function buildThemeExtension(theme: 'light' | 'dark', fontSize: number) {
         },
         '.cm-content': {
           padding: '0.75rem 0',
-          caretColor: 'rgb(var(--accent))',
+          caretColor: '#e8694e',
         },
         '.cm-gutters': {
-          backgroundColor: 'rgb(var(--surface-alt))',
-          color: 'rgb(var(--mute))',
-          borderRight: '1px solid rgb(var(--ink) / 0.1)',
+          backgroundColor: isDark ? '#0d0e11' : '#26272b',
+          color: isDark ? '#6c6e77' : '#7c7e87',
+          borderRight: '1px solid rgba(255, 255, 255, 0.08)',
           minWidth: '42px',
         },
         '.cm-activeLine': {
-          backgroundColor: isDark ? 'rgba(59, 130, 246, 0.08)' : 'rgba(37, 99, 235, 0.05)',
+          backgroundColor: 'rgba(232, 105, 78, 0.12)',
         },
         '.cm-activeLineGutter': {
-          backgroundColor: isDark ? 'rgba(59, 130, 246, 0.14)' : 'rgba(37, 99, 235, 0.08)',
-          color: 'rgb(var(--ink))',
+          backgroundColor: 'rgba(232, 105, 78, 0.18)',
+          color: '#f2f0eb',
           fontWeight: '700',
         },
         '.cm-cursor': {
-          borderLeftColor: 'rgb(var(--accent))',
+          borderLeftColor: '#e8694e',
           borderLeftWidth: '2px',
         },
         '&.cm-focused .cm-selectionBackground, ::selection': {
-          backgroundColor: isDark ? 'rgba(59, 130, 246, 0.28)' : 'rgba(37, 99, 235, 0.18)',
+          backgroundColor: 'rgba(232, 105, 78, 0.3)',
         },
         '&.cm-focused': {
           outline: 'none',
         },
       },
-      { dark: isDark }
+      { dark: true }
     ),
-    syntaxHighlighting(isDark ? darkHighlight : lightHighlight),
+    syntaxHighlighting(algoCodeHighlight),
   ];
 }
 

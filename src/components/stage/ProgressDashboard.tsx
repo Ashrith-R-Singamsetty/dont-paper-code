@@ -20,6 +20,7 @@ import { DSA_PATTERNS, DSA_PROBLEMS } from '../../data/dsaProblems';
 import { FOUNDATION_CHAPTER_ALIASES, FOUNDATION_CHAPTERS } from '../foundations/foundationsCatalog';
 import { CURATED_PLAYLISTS } from '../../data/playlists';
 import { TrackKind } from '../../types/curriculum';
+import { BrandLogo } from './BrandLogo';
 
 export interface SpacedItem {
   problemId: string;
@@ -222,10 +223,8 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
           position: 'sticky',
           top: 0,
           zIndex: 30,
-          borderBottom: '1px solid rgb(var(--ink) / 0.08)',
-          background: 'rgb(var(--surface) / 0.92)',
-          backdropFilter: 'blur(14px)',
-          WebkitBackdropFilter: 'blur(14px)',
+          borderBottom: '1px solid var(--line)',
+          background: 'var(--page)',
         }}
       >
         <div
@@ -244,29 +243,10 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('/')}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem', textAlign: 'left' }}
+              aria-label="Field Lab Home"
+              style={{ display: 'inline-flex', alignItems: 'center', textAlign: 'left' }}
             >
-              <span
-                style={{
-                  width: '30px',
-                  height: '30px',
-                  borderRadius: '9px',
-                  background: 'rgb(var(--accent))',
-                  color: '#ffffff',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontFamily: 'var(--font-hand)',
-                  fontWeight: 800,
-                  fontSize: '12px',
-                  letterSpacing: '-0.02em',
-                }}
-              >
-                FW
-              </span>
-              <span style={{ fontFamily: 'var(--font-hand)', fontWeight: 800, fontSize: '16.5px', letterSpacing: '-0.025em' }}>
-                Fieldwork
-              </span>
+              <BrandLogo />
             </button>
 
             <nav style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }} aria-label="Primary studios">

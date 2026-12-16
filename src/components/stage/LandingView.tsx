@@ -1,9 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
+  BookOpen,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Clock,
+  Code2,
+  Compass,
+  Map,
   Menu,
   Moon,
   Search,
@@ -16,6 +21,7 @@ import { DSA_PATTERNS, DSA_PROBLEMS } from '../../data/dsaProblems';
 import { FOUNDATION_CHAPTERS, FOUNDATION_UNITS } from '../foundations/foundationsCatalog';
 import { CURATED_PLAYLISTS, getPlaylistMatches } from '../../data/playlists';
 import { TrackKind } from '../../types/curriculum';
+import { BrandLogo } from './BrandLogo';
 
 interface LandingViewProps {
   theme: 'light' | 'dark';
@@ -233,68 +239,51 @@ export const LandingView: React.FC<LandingViewProps> = ({
           position: sticky;
           top: 0;
           z-index: 40;
-          height: 64px;
-          background: rgb(var(--surface) / 0.92);
-          backdrop-filter: blur(14px);
-          -webkit-backdrop-filter: blur(14px);
-          border-bottom: 1px solid rgb(var(--ink) / 0.08);
+          height: 62px;
+          background: var(--page);
+          border-bottom: 1px solid var(--line);
         }
         .fw-topbar-inner {
-          max-width: 1180px;
+          max-width: 1220px;
           height: 100%;
           margin: 0 auto;
-          padding: 0 28px;
+          padding: 0 22px;
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 16px;
+          gap: 14px;
         }
         .fw-nav-group {
           display: flex;
           align-items: center;
           gap: 4px;
         }
-        .fw-nav-pill {
-          padding: 7px 14px;
-          border-radius: 999px;
-          font-size: 13.5px;
-          font-weight: 600;
-          color: rgb(var(--sketch));
-          white-space: nowrap;
-          transition: background-color 140ms ease, color 140ms ease;
-        }
-        .fw-nav-pill:hover {
-          background: rgb(var(--surface-alt));
-          color: rgb(var(--ink));
-        }
-        .fw-nav-pill.active {
-          background: rgb(var(--active-bg));
-          color: rgb(var(--accent));
-          font-weight: 700;
-        }
         .fw-mobile-menu-btn {
           display: none;
         }
         .fw-main {
-          max-width: 1180px;
+          max-width: 1220px;
           width: 100%;
           margin: 0 auto;
-          padding: 28px 28px 64px;
+          padding: 24px 22px 64px;
           display: flex;
           flex-direction: column;
-          gap: 28px;
+          gap: 24px;
         }
         .fw-hero-grid {
           display: grid;
           grid-template-columns: minmax(0, 1.52fr) minmax(0, 1fr);
-          gap: 20px;
+          gap: 16px;
           align-items: stretch;
         }
         .fw-card {
-          background: rgb(var(--surface));
-          border: 1px solid rgb(var(--ink) / 0.08);
-          border-radius: 18px;
-          box-shadow: 0 1px 2px rgb(var(--ink) / 0.04), 0 8px 24px -10px rgb(var(--ink) / 0.08);
+          background: var(--paper-raised);
+          border: 1px solid var(--line);
+          border-radius: var(--r-card);
+          box-shadow: var(--shadow-card);
+        }
+        :root[data-theme='dark'] .fw-card {
+          background: var(--paper-hex);
         }
         .fw-studio-pill-row {
           width: 100%;
@@ -302,39 +291,41 @@ export const LandingView: React.FC<LandingViewProps> = ({
           align-items: center;
           justify-content: space-between;
           gap: 12px;
-          padding: 13px 15px;
-          border-radius: 12px;
-          font-size: 14px;
-          font-weight: 700;
+          padding: 11px 14px;
+          border-radius: var(--r-ctl);
+          border: 1px solid var(--line);
+          font-size: 13.5px;
+          font-weight: 650;
           text-align: left;
-          transition: transform 140ms ease, filter 140ms ease;
+          transition: background-color 140ms ease, border-color 140ms ease;
         }
         .fw-studio-pill-row:hover {
-          transform: translateY(-1px);
-          filter: brightness(0.98);
+          border-color: var(--coral-300);
         }
         .fw-path-grid {
           display: grid;
           grid-template-columns: repeat(4, minmax(0, 1fr));
-          gap: 16px;
+          gap: 14px;
         }
         .fw-path-card {
-          background: rgb(var(--surface));
-          border: 1px solid rgb(var(--ink) / 0.08);
-          border-radius: 16px;
-          padding: 20px 20px 22px;
+          background: var(--paper-raised);
+          border: 1px solid var(--line);
+          border-radius: var(--r-card);
+          padding: 18px 18px 20px;
           display: flex;
           flex-direction: column;
           justify-content: space-between;
           gap: 14px;
           text-align: left;
-          box-shadow: 0 1px 2px rgb(var(--ink) / 0.03), 0 6px 18px -10px rgb(var(--ink) / 0.07);
-          transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+          box-shadow: var(--shadow-card);
+          transition: transform 140ms ease, border-color 140ms ease;
+        }
+        :root[data-theme='dark'] .fw-path-card {
+          background: var(--paper-hex);
         }
         .fw-path-card:hover {
-          transform: translateY(-2px);
-          border-color: rgb(var(--accent) / 0.35);
-          box-shadow: 0 10px 24px -12px rgb(var(--ink) / 0.14);
+          transform: translateY(-1px);
+          border-color: var(--coral-300);
         }
         .fw-tabs-bar {
           display: flex;
@@ -342,62 +333,68 @@ export const LandingView: React.FC<LandingViewProps> = ({
           justify-content: space-between;
           flex-wrap: wrap;
           gap: 14px;
-          border-bottom: 1px solid rgb(var(--ink) / 0.1);
+          border-bottom: 1px solid var(--line);
         }
         .fw-row-card {
-          background: rgb(var(--surface));
-          border: 1px solid rgb(var(--ink) / 0.09);
-          border-radius: 14px;
-          padding: 16px 20px;
+          background: var(--paper-raised);
+          border: 1px solid var(--line);
+          border-radius: var(--r-card);
+          padding: 15px 18px;
           display: flex;
           flex-direction: column;
-          gap: 14px;
-          box-shadow: 0 1px 2px rgb(var(--ink) / 0.03);
-          transition: border-color 140ms ease, box-shadow 140ms ease;
+          gap: 13px;
+          box-shadow: var(--shadow-card);
+          transition: border-color 140ms ease;
+        }
+        :root[data-theme='dark'] .fw-row-card {
+          background: var(--paper-hex);
         }
         .fw-row-card:hover {
-          border-color: rgb(var(--ink) / 0.18);
+          border-color: var(--line-strong);
         }
         .fw-row-card.open {
-          border-color: rgb(var(--accent) / 0.4);
-          box-shadow: 0 6px 18px -12px rgb(var(--accent) / 0.25);
+          border-color: var(--coral-300);
         }
         .fw-stage-grid {
-          border-top: 1px solid rgb(var(--ink) / 0.08);
-          padding-top: 14px;
+          border-top: 1px solid var(--line);
+          padding-top: 12px;
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 9px;
+          gap: 8px;
         }
         .fw-stage-btn {
-          padding: 9px 12px;
-          border-radius: 10px;
-          background: rgb(var(--paper));
-          border: 1px solid rgb(var(--ink) / 0.08);
+          padding: 8px 11px;
+          border-radius: var(--r-ctl);
+          background: var(--page);
+          border: 1px solid var(--line);
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 8px;
           font-size: 13px;
-          font-weight: 500;
-          color: rgb(var(--ink));
+          font-weight: 550;
+          color: var(--ink-hex);
           text-align: left;
           transition: border-color 140ms ease, background-color 140ms ease;
         }
         .fw-stage-btn:hover {
-          border-color: rgb(var(--accent) / 0.45);
-          background: rgb(var(--active-bg));
+          border-color: var(--coral-300);
+          background: var(--coral-50);
         }
         .fw-dryrun-strip {
-          background: rgb(var(--surface));
-          border: 1px solid rgb(var(--ink) / 0.08);
-          border-radius: 14px;
-          padding: 14px 20px;
+          background: var(--paper-raised);
+          border: 1px solid var(--line);
+          border-radius: var(--r-card);
+          box-shadow: var(--shadow-card);
+          padding: 14px 18px;
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 18px;
           flex-wrap: wrap;
+        }
+        :root[data-theme='dark'] .fw-dryrun-strip {
+          background: var(--paper-hex);
         }
         @media (max-width: 1020px) {
           .fw-path-grid {
@@ -446,57 +443,36 @@ export const LandingView: React.FC<LandingViewProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('/')}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}
+              aria-label="Field Lab Home"
+              style={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}
             >
-              <span
-                style={{
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '10px',
-                  background: 'rgb(var(--accent))',
-                  color: '#ffffff',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontFamily: 'var(--font-hand)',
-                  fontWeight: 800,
-                  fontSize: '12.5px',
-                  letterSpacing: '-0.02em',
-                }}
-              >
-                FW
-              </span>
-              <span
-                style={{
-                  fontFamily: 'var(--font-hand)',
-                  fontWeight: 800,
-                  fontSize: '17px',
-                  letterSpacing: '-0.025em',
-                  color: 'rgb(var(--ink))',
-                }}
-              >
-                Fieldwork
-              </span>
+              <BrandLogo />
             </button>
 
             <nav className="fw-nav-group" aria-label="Primary studios">
-              <button type="button" onClick={() => onNavigate('/')} className="fw-nav-pill active" aria-current="page">
-                Home
+              <button type="button" onClick={() => onNavigate('/')} className="nav-link active" aria-current="page">
+                <BookOpen size={15} aria-hidden="true" />
+                <span>Learn</span>
               </button>
-              <button type="button" onClick={() => onNavigate('/roadmap')} className="fw-nav-pill">
-                Roadmap
+              <button type="button" onClick={() => onNavigate('/roadmap')} className="nav-link">
+                <Map size={15} aria-hidden="true" />
+                <span>Roadmap</span>
               </button>
-              <button type="button" onClick={() => onNavigate('/foundations')} className="fw-nav-pill">
-                Foundations
+              <button type="button" onClick={() => onNavigate('/foundations')} className="nav-link">
+                <Compass size={15} aria-hidden="true" />
+                <span>Foundations</span>
               </button>
-              <button type="button" onClick={() => onNavigate('/dsa')} className="fw-nav-pill">
-                DSA Patterns
+              <button type="button" onClick={() => onNavigate('/dsa')} className="nav-link">
+                <Code2 size={15} aria-hidden="true" />
+                <span>DSA</span>
               </button>
-              <button type="button" onClick={() => onNavigate('/code')} className="fw-nav-pill">
-                Code Practice
+              <button type="button" onClick={() => onNavigate('/code')} className="nav-link">
+                <Terminal size={15} aria-hidden="true" />
+                <span>Practice</span>
               </button>
-              <button type="button" onClick={() => onNavigate('/aptitude')} className="fw-nav-pill">
-                Aptitude
+              <button type="button" onClick={() => onNavigate('/aptitude')} className="nav-link">
+                <Clock size={15} aria-hidden="true" />
+                <span>Aptitude</span>
               </button>
             </nav>
           </div>
@@ -594,7 +570,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 setMobileNavOpen(false);
                 onNavigate(item.path);
               }}
-              className={`fw-nav-pill${item.path === '/' ? ' active' : ''}`}
+              className={`nav-link${item.path === '/' ? ' active' : ''}`}
             >
               {item.label}
             </button>
@@ -618,21 +594,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
             }}
           >
             <div>
-              <span
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  padding: '5px 12px',
-                  borderRadius: '999px',
-                  background: 'rgb(var(--done-bg))',
-                  color: 'rgb(var(--done-stroke))',
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  letterSpacing: '0.06em',
-                  textTransform: 'uppercase',
-                }}
-              >
+              <span className="algo-tag-coral">
                 Guided Interactive Studio
               </span>
             </div>
@@ -837,14 +799,14 @@ export const LandingView: React.FC<LandingViewProps> = ({
                     <span
                       style={{
                         display: 'inline-flex',
-                        padding: '4px 10px',
-                        borderRadius: '999px',
+                        padding: '3px 9px',
+                        borderRadius: '6px',
                         background: item.badgeBg,
                         border: `1px solid ${item.badgeBorder}`,
                         color: item.accentColor,
                         fontFamily: 'var(--font-mono)',
-                        fontSize: '11px',
-                        fontWeight: 600,
+                        fontSize: '10.5px',
+                        fontWeight: 700,
                       }}
                     >
                       {item.stage}
@@ -1050,18 +1012,19 @@ export const LandingView: React.FC<LandingViewProps> = ({
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', paddingBottom: '10px', flexWrap: 'wrap' }}>
               {activeTab === 'dsa' && (
-                <label
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    padding: '6px 12px',
-                    borderRadius: '999px',
-                    border: '1px solid rgb(var(--ink) / 0.12)',
-                    background: 'rgb(var(--surface))',
-                    fontSize: '12.5px',
-                  }}
-                >
+                  <label
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      padding: '6px 11px',
+                      borderRadius: 'var(--r-ctl)',
+                      border: '1px solid var(--line-strong)',
+                      background: 'var(--paper-raised)',
+                      boxShadow: 'var(--shadow-ctl)',
+                      fontSize: '12.5px',
+                    }}
+                  >
                   <span style={{ color: 'rgb(var(--mute))' }}>Track:</span>
                   <select
                     value={selectedPlaylist ?? ''}
@@ -1102,10 +1065,11 @@ export const LandingView: React.FC<LandingViewProps> = ({
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '7px',
-                    padding: '6px 13px',
-                    borderRadius: '999px',
-                    border: '1px solid rgb(var(--ink) / 0.12)',
-                    background: 'rgb(var(--surface))',
+                    padding: '6px 11px',
+                    borderRadius: 'var(--r-ctl)',
+                    border: '1px solid var(--line-strong)',
+                    background: 'var(--paper-raised)',
+                    boxShadow: 'var(--shadow-ctl)',
                     minWidth: '195px',
                   }}
                 >

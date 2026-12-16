@@ -11,6 +11,8 @@ import {
   EyeOff,
   Flame,
   FlaskConical,
+  Folder,
+  FolderOpen,
   Home,
   Moon,
   PanelLeftClose,
@@ -27,6 +29,7 @@ import { DsaVisualizer } from './components/visualizers/DsaVisualizer';
 import { PracticePanel } from './components/stage/PracticePanel';
 import { PlaybackBar } from './components/stage/PlaybackBar';
 import { LandingView } from './components/stage/LandingView';
+import { BrandLogo } from './components/stage/BrandLogo';
 
 // Code-split heavy views into lazy chunks so initial load remains ultra-fast
 const FoundationsView = React.lazy(() =>
@@ -189,6 +192,8 @@ export const App: React.FC = () => {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('fw:theme', theme);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b0c0e' : '#f7f4ee');
   }, [theme]);
 
   const toggleHideSolutions = () => {
@@ -686,12 +691,12 @@ export const App: React.FC = () => {
     <div className="app-shell">
       {/* LEFT CURRICULUM SIDEBAR */}
       <aside className={`sidebar ${sidebarOpen ? '' : 'collapsed'}`}>
-        {/* Unified Fieldwork Brand Row */}
+        {/* Unified Algo Lab Brand Row */}
         <div
           style={{
             height: '60px',
-            padding: '0 0.9rem',
-            borderBottom: '1px solid rgb(var(--ink) / 0.08)',
+            padding: '0 0.85rem',
+            borderBottom: '1px solid var(--line)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -701,52 +706,34 @@ export const App: React.FC = () => {
           <button
             type="button"
             onClick={() => navigateToPath('/')}
-            style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', textAlign: 'left' }}
+            aria-label="Field Lab Home"
+            style={{ display: 'flex', alignItems: 'center', textAlign: 'left' }}
           >
-            <span
-              style={{
-                width: '28px',
-                height: '28px',
-                borderRadius: '9px',
-                background: 'rgb(var(--accent))',
-                color: '#ffffff',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontFamily: 'var(--font-hand)',
-                fontWeight: 800,
-                fontSize: '11.5px',
-                letterSpacing: '-0.02em',
-                flexShrink: 0,
-              }}
-            >
-              FW
-            </span>
-            <span style={{ fontFamily: 'var(--font-hand)', fontWeight: 800, fontSize: '15.5px', letterSpacing: '-0.025em' }}>
-              Fieldwork
-            </span>
+            <BrandLogo />
           </button>
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
             title="Collapse sidebar"
-            style={{ color: 'rgb(var(--mute))', padding: '4px' }}
+            className="nav-icon-btn"
+            style={{ width: '30px', height: '30px' }}
           >
-            <PanelLeftClose size={15} />
+            <PanelLeftClose size={14} />
           </button>
         </div>
 
         {/* Calm Sidebar Filter */}
-        <div style={{ padding: '0.65rem 0.7rem', borderBottom: '1px solid rgb(var(--ink) / 0.08)' }}>
+        <div style={{ padding: '0.65rem 0.7rem', borderBottom: '1px solid var(--line)' }}>
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
               gap: '0.45rem',
-              padding: '0.42rem 0.75rem',
-              borderRadius: '999px',
-              border: '1px solid rgb(var(--ink) / 0.1)',
-              background: 'rgb(var(--paper))',
+              padding: '0.42rem 0.7rem',
+              borderRadius: 'var(--r-ctl)',
+              border: '1px solid var(--line-strong)',
+              background: 'var(--paper-raised)',
+              boxShadow: 'var(--shadow-ctl)',
             }}
           >
             <Search size={12} style={{ color: 'rgb(var(--mute))', flexShrink: 0 }} />
@@ -803,7 +790,7 @@ export const App: React.FC = () => {
                     background: isActiveGroup && isCollapsed ? 'rgb(var(--ink) / 0.05)' : 'transparent',
                   }}
                 >
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', minWidth: 0 }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', minWidth: 0 }}>
                     <ChevronDown
                       size={11}
                       style={{
@@ -812,8 +799,13 @@ export const App: React.FC = () => {
                         flexShrink: 0,
                       }}
                     />
+                    {!isCollapsed ? (
+                      <FolderOpen size={13} style={{ color: 'var(--coral)', flexShrink: 0 }} />
+                    ) : (
+                      <Folder size={13} style={{ color: 'var(--ink-3)', flexShrink: 0 }} />
+                    )}
                     <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {pat.title}
+                      {pat.number}. {pat.title}
                     </span>
                   </span>
                   <span style={{ fontSize: '9.5px', fontWeight: 600, opacity: 0.75, flexShrink: 0 }}>
@@ -821,7 +813,7 @@ export const App: React.FC = () => {
                   </span>
                 </button>
                 {!isCollapsed && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '2px', marginBottom: '0.4rem' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '3px', marginBottom: '0.45rem', marginLeft: '10px', paddingLeft: '8px', borderLeft: '1px solid var(--line)' }}>
                     {items.map((item) => {
                       const active = item.id === currentDsa.id;
                       return (
@@ -832,13 +824,12 @@ export const App: React.FC = () => {
                           style={{
                             width: '100%',
                             textAlign: 'left',
-                            padding: '0.42rem 0.68rem',
-                            borderRadius: '9px',
-                            borderLeft: `2.5px solid ${active ? 'rgb(var(--accent))' : 'transparent'}`,
+                            padding: '0.4rem 0.65rem',
+                            borderRadius: 'var(--r-ctl)',
                             fontSize: '12.5px',
                             fontWeight: active ? 700 : 500,
-                            background: active ? 'rgb(var(--active-bg))' : 'transparent',
-                            color: active ? 'rgb(var(--accent))' : 'rgb(var(--sketch))',
+                            background: active ? 'var(--coral-100)' : 'transparent',
+                            color: active ? 'var(--coral-ink)' : 'var(--ink-2)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'space-between',
@@ -860,6 +851,33 @@ export const App: React.FC = () => {
             );
           })}
         </div>
+
+        {/* Bottom Progress Card (Matches byte-sized-algorithms.vercel.app sidebar footer) */}
+        <div
+          style={{
+            padding: '10px 12px',
+            borderTop: '1px solid var(--line)',
+            background: 'var(--paper-raised)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px',
+            flexShrink: 0,
+          }}
+        >
+          <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--ink-hex)' }}>Progress</span>
+          <div style={{ flex: 1, height: '6px', borderRadius: '999px', background: 'var(--paper-sunk)', overflow: 'hidden' }}>
+            <div
+              style={{
+                width: `${Math.round((DSA_PROBLEMS.filter((p) => solvedIds.has(p.id)).length / DSA_PROBLEMS.length) * 100)}%`,
+                height: '100%',
+                background: 'var(--coral)',
+              }}
+            />
+          </div>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11.5px', fontWeight: 700, color: 'var(--ink-2)' }}>
+            {DSA_PROBLEMS.filter((p) => solvedIds.has(p.id)).length} / {DSA_PROBLEMS.length}
+          </span>
+        </div>
       </aside>
 
       {/* RIGHT MAIN STAGE */}
@@ -871,11 +889,9 @@ export const App: React.FC = () => {
             top: 0,
             zIndex: 25,
             height: '60px',
-            padding: '0 1.4rem',
-            borderBottom: '1px solid rgb(var(--ink) / 0.08)',
-            background: 'rgb(var(--surface) / 0.94)',
-            backdropFilter: 'blur(14px)',
-            WebkitBackdropFilter: 'blur(14px)',
+            padding: '0 1.25rem',
+            borderBottom: '1px solid var(--line)',
+            background: 'var(--page)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -1373,14 +1389,15 @@ export const App: React.FC = () => {
 
               {/* CENTER SPLIT: Diagram Canvas on Left + Code & STATE Box on Right */}
               <div className="stage-split">
-                {/* LEFT: Visual Diagram Stage */}
+                {/* LEFT: Visual Diagram Stage (Exact Algo Lab Isometric Grid Surface) */}
                 <div
+                  className="algo-stage-canvas"
                   style={{
-                    minHeight: '350px',
+                    minHeight: '360px',
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'center',
-                    padding: '0.5rem 0.25rem',
+                    padding: '1.25rem 1rem',
                   }}
                 >
                   {dsaStep && (

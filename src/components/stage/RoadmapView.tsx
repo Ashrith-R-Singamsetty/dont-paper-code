@@ -7,10 +7,12 @@ import {
   ChevronUp,
   ChevronsDownUp,
   ChevronsUpDown,
+  Clock,
   Code2,
   Compass,
   ExternalLink,
   Filter,
+  Map,
   Menu,
   Moon,
   Search,
@@ -18,6 +20,7 @@ import {
   Terminal,
   X,
 } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
 import {
   GFG_STAGES,
   GFG_TOPICS,
@@ -277,21 +280,19 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
           position: sticky;
           top: 0;
           z-index: 40;
-          height: 64px;
-          background: rgb(var(--surface) / 0.94);
-          backdrop-filter: blur(14px);
-          -webkit-backdrop-filter: blur(14px);
-          border-bottom: 1px solid rgb(var(--ink) / 0.08);
+          height: 62px;
+          background: var(--page);
+          border-bottom: 1px solid var(--line);
         }
         .fw-rm-topbar-inner {
           max-width: 1220px;
           height: 100%;
           margin: 0 auto;
-          padding: 0 24px;
+          padding: 0 22px;
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 16px;
+          gap: 14px;
         }
         .fw-rm-nav {
           display: flex;
@@ -305,28 +306,31 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
           max-width: 1220px;
           width: 100%;
           margin: 0 auto;
-          padding: 28px 24px 72px;
+          padding: 24px 22px 64px;
           display: flex;
           flex-direction: column;
-          gap: 24px;
+          gap: 20px;
         }
         .fw-rm-layout {
           display: grid;
           grid-template-columns: 264px minmax(0, 1fr);
-          gap: 24px;
+          gap: 20px;
           align-items: start;
         }
         .fw-rm-rail {
           position: sticky;
-          top: 84px;
-          background: rgb(var(--surface));
-          border: 1px solid rgb(var(--ink) / 0.09);
-          border-radius: 16px;
-          padding: 14px;
+          top: 80px;
+          background: var(--paper-raised);
+          border: 1px solid var(--line);
+          border-radius: var(--r-card);
+          padding: 12px;
           display: flex;
           flex-direction: column;
-          gap: 6px;
-          box-shadow: 0 1px 2px rgb(var(--ink) / 0.04);
+          gap: 4px;
+          box-shadow: var(--shadow-card);
+        }
+        :root[data-theme='dark'] .fw-rm-rail {
+          background: var(--paper-hex);
         }
         .fw-rm-rail-btn {
           width: 100%;
@@ -334,34 +338,37 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
           align-items: center;
           justify-content: space-between;
           gap: 8px;
-          padding: 9px 11px;
-          border-radius: 10px;
+          padding: 8px 10px;
+          border-radius: var(--r-ctl);
           font-size: 13px;
-          font-weight: 600;
-          color: rgb(var(--sketch));
+          font-weight: 550;
+          color: var(--ink-2);
           text-align: left;
           border: 1px solid transparent;
           transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
         }
         .fw-rm-rail-btn:hover {
-          background: rgb(var(--surface-alt));
-          color: rgb(var(--ink));
+          background: var(--hover);
+          color: var(--ink-hex);
         }
         .fw-rm-rail-btn[aria-current="true"] {
-          background: rgb(var(--active-bg));
-          color: rgb(var(--accent));
-          border-color: rgb(var(--accent) / 0.25);
+          background: var(--coral-100);
+          color: var(--coral-ink);
+          border-color: var(--coral-300);
           font-weight: 700;
         }
         .fw-rm-mobile-stages {
           display: none;
         }
         .fw-rm-card {
-          background: rgb(var(--surface));
-          border: 1px solid rgb(var(--ink) / 0.09);
-          border-radius: 16px;
-          box-shadow: 0 1px 2px rgb(var(--ink) / 0.03);
+          background: var(--paper-raised);
+          border: 1px solid var(--line);
+          border-radius: var(--r-card);
+          box-shadow: var(--shadow-card);
           overflow: hidden;
+        }
+        :root[data-theme='dark'] .fw-rm-card {
+          background: var(--paper-hex);
         }
         .fw-rm-topic-head {
           padding: 16px 20px;
@@ -427,13 +434,14 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
           border-color: rgb(var(--done-stroke));
         }
         .fw-rm-pill-btn {
-          padding: 6px 13px;
-          border-radius: 999px;
+          padding: 6px 12px;
+          border-radius: var(--r-ctl);
           font-size: 12.5px;
           font-weight: 600;
-          border: 1px solid rgb(var(--ink) / 0.14);
-          background: rgb(var(--surface));
-          color: rgb(var(--sketch));
+          border: 1px solid var(--line-strong);
+          background: var(--paper-hex);
+          color: var(--ink-2);
+          box-shadow: var(--shadow-ctl);
           display: inline-flex;
           align-items: center;
           gap: 6px;
@@ -441,13 +449,14 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
           transition: all 140ms ease;
         }
         .fw-rm-pill-btn:hover {
-          border-color: rgb(var(--ink) / 0.28);
-          color: rgb(var(--ink));
+          background: var(--paper-raised);
+          color: var(--ink-hex);
         }
         .fw-rm-pill-btn[aria-pressed="true"] {
-          background: rgb(var(--active-bg));
-          border-color: rgb(var(--accent) / 0.45);
-          color: rgb(var(--accent));
+          background: var(--coral);
+          border-color: var(--coral);
+          color: #ffffff;
+          box-shadow: var(--shadow-coral);
           font-weight: 700;
         }
         .fw-rm-link-pill {
@@ -512,43 +521,16 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('/')}
-              aria-label="Fieldwork Home"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}
+              aria-label="Field Lab Home"
+              style={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}
             >
-              <span
-                aria-hidden="true"
-                style={{
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '10px',
-                  background: 'rgb(var(--accent))',
-                  color: '#ffffff',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontFamily: 'var(--font-hand)',
-                  fontWeight: 800,
-                  fontSize: '12.5px',
-                }}
-              >
-                FW
-              </span>
-              <span
-                style={{
-                  fontFamily: 'var(--font-hand)',
-                  fontWeight: 800,
-                  fontSize: '17px',
-                  letterSpacing: '-0.025em',
-                  color: 'rgb(var(--ink))',
-                }}
-              >
-                Fieldwork
-              </span>
+              <BrandLogo />
             </button>
 
             <nav className="fw-rm-nav" aria-label="Primary studios">
               <button type="button" onClick={() => onNavigate('/')} className="nav-link">
-                Home
+                <BookOpen size={15} aria-hidden="true" />
+                <span>Learn</span>
               </button>
               <button
                 type="button"
@@ -556,19 +538,24 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
                 className="nav-link active"
                 aria-current="page"
               >
-                Roadmap
+                <Map size={15} aria-hidden="true" />
+                <span>Roadmap</span>
               </button>
               <button type="button" onClick={() => onNavigate('/foundations')} className="nav-link">
-                Foundations
+                <Compass size={15} aria-hidden="true" />
+                <span>Foundations</span>
               </button>
               <button type="button" onClick={() => onNavigate('/dsa')} className="nav-link">
-                DSA Patterns
+                <Code2 size={15} aria-hidden="true" />
+                <span>DSA</span>
               </button>
               <button type="button" onClick={() => onNavigate('/code')} className="nav-link">
-                Code Practice
+                <Terminal size={15} aria-hidden="true" />
+                <span>Practice</span>
               </button>
               <button type="button" onClick={() => onNavigate('/aptitude')} className="nav-link">
-                Aptitude
+                <Clock size={15} aria-hidden="true" />
+                <span>Aptitude</span>
               </button>
             </nav>
           </div>
@@ -1100,10 +1087,11 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '8px',
-                    padding: '8px 13px',
-                    borderRadius: '999px',
-                    background: 'rgb(var(--paper))',
-                    border: '1px solid rgb(var(--ink) / 0.14)',
+                    padding: '7px 12px',
+                    borderRadius: 'var(--r-ctl)',
+                    background: 'var(--page)',
+                    border: '1px solid var(--line-strong)',
+                    boxShadow: 'var(--shadow-ctl)',
                   }}
                 >
                   <Search size={14} aria-hidden="true" style={{ color: 'rgb(var(--mute))', flexShrink: 0 }} />

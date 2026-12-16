@@ -355,8 +355,11 @@ export const PracticePanel: React.FC<PracticePanelProps> = ({
           )}
         </div>
       ) : (
-        /* Mode B: Synchronized Line-Highlighted Pseudocode Viewer */
-        <div style={{ position: 'relative' }}>
+        /* Mode B: Synchronized Line-Highlighted Pseudocode Viewer (Exact Algo Lab Dark Slate Panel) */
+        <div
+          className="algo-code-panel"
+          style={{ position: 'relative' }}
+        >
           <div
             style={{
               filter: shouldMaskCode ? 'blur(6px)' : 'none',
@@ -386,14 +389,14 @@ export const PracticePanel: React.FC<PracticePanelProps> = ({
                   className={`code-line ${isActive ? 'code-line-active' : ''}`}
                   style={{
                     background: lineMentionsVar
-                      ? 'rgb(var(--accent) / 0.18)'
+                      ? 'rgba(232, 105, 78, 0.24)'
                       : isActive
-                        ? 'rgb(var(--accent) / 0.14)'
+                        ? 'rgba(232, 105, 78, 0.16)'
                         : 'transparent',
                     borderLeftColor: lineMentionsVar
-                      ? 'rgb(var(--accent))'
+                      ? 'var(--coral)'
                       : isActive
-                        ? 'rgb(var(--accent))'
+                        ? 'var(--coral)'
                         : 'transparent',
                     display: 'flex',
                     alignItems: 'center',
@@ -405,7 +408,7 @@ export const PracticePanel: React.FC<PracticePanelProps> = ({
                       style={{
                         width: '18px',
                         textAlign: 'right',
-                        color: 'rgb(var(--mute) / 0.65)',
+                        color: 'var(--code-gutter)',
                         fontSize: '11px',
                         userSelect: 'none',
                         flexShrink: 0,
@@ -417,8 +420,8 @@ export const PracticePanel: React.FC<PracticePanelProps> = ({
                       style={{
                         whiteSpace: 'pre-wrap',
                         wordBreak: 'break-word',
-                        color: lineMentionsVar ? 'rgb(var(--ink))' : 'inherit',
-                        fontWeight: lineMentionsVar ? 600 : 400,
+                        color: lineMentionsVar || isActive ? '#ffffff' : 'var(--code-fg)',
+                        fontWeight: lineMentionsVar || isActive ? 600 : 400,
                       }}
                     >
                       {line || ' '}
@@ -431,10 +434,10 @@ export const PracticePanel: React.FC<PracticePanelProps> = ({
                       style={{
                         fontSize: '10px',
                         fontWeight: 700,
-                        color: 'rgb(var(--accent))',
-                        borderColor: 'rgb(var(--accent) / 0.45)',
-                        background: 'rgb(var(--accent) / 0.12)',
-                        padding: '1px 5px',
+                        color: '#f6ab98',
+                        borderColor: '#94402e',
+                        background: '#4c2219',
+                        padding: '1px 6px',
                         marginLeft: '0.5rem',
                         flexShrink: 0,
                       }}

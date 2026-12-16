@@ -65,6 +65,7 @@ import { RecursionPlayground } from './playgrounds/RecursionPlayground';
 import { TreesGraphsPlayground } from './playgrounds/TreesGraphsPlayground';
 import { MemoryIoAsyncPlayground } from './playgrounds/MemoryIoAsyncPlayground';
 import { ComplexityPlayground } from './playgrounds/ComplexityPlayground';
+import { BrandLogo } from '../stage/BrandLogo';
 
 export const FOUNDATIONS_DONE_KEY = 'dpc:foundations_done';
 
@@ -297,17 +298,15 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
 
   return (
     <div style={{ minHeight: '100vh', background: 'rgb(var(--paper))', color: 'rgb(var(--ink))' }}>
-      {/* Unified Fieldwork Top Bar */}
+      {/* Unified Algo Lab Top Bar */}
       <header
         style={{
           position: 'sticky',
           top: 0,
           zIndex: 30,
           height: '62px',
-          background: 'rgb(var(--surface) / 0.92)',
-          backdropFilter: 'blur(14px)',
-          WebkitBackdropFilter: 'blur(14px)',
-          borderBottom: '1px solid rgb(var(--ink) / 0.08)',
+          background: 'var(--page)',
+          borderBottom: '1px solid var(--line)',
         }}
       >
         <div
@@ -322,34 +321,15 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
             gap: '1rem',
           }}
         >
-          {/* Left: Brand + Studio Pill Nav */}
+          {/* Left: Brand + Studio Nav */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', minWidth: 0 }}>
             <button
               type="button"
               onClick={() => onNavigate('/')}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem', textAlign: 'left', flexShrink: 0 }}
+              aria-label="Field Lab Home"
+              style={{ display: 'inline-flex', alignItems: 'center', textAlign: 'left', flexShrink: 0 }}
             >
-              <span
-                style={{
-                  width: '30px',
-                  height: '30px',
-                  borderRadius: '9px',
-                  background: 'rgb(var(--accent))',
-                  color: '#ffffff',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontFamily: 'var(--font-hand)',
-                  fontWeight: 800,
-                  fontSize: '12px',
-                  letterSpacing: '-0.02em',
-                }}
-              >
-                FW
-              </span>
-              <span style={{ fontFamily: 'var(--font-hand)', fontWeight: 800, fontSize: '16.5px', letterSpacing: '-0.025em' }}>
-                Fieldwork
-              </span>
+              <BrandLogo />
             </button>
 
             <nav style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', overflowX: 'auto' }} aria-label="Primary studios">
@@ -363,13 +343,9 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
                 type="button"
                 onClick={() => onNavigate('/foundations')}
                 className="nav-link active"
-                style={{
-                  color: 'rgb(var(--done-stroke))',
-                  background: 'rgb(var(--done-bg))',
-                  borderColor: 'rgb(var(--done-stroke) / 0.25)',
-                }}
+                aria-current="page"
               >
-                <Compass size={13} />
+                <Compass size={14} />
                 <span>Foundations</span>
               </button>
               <button type="button" onClick={() => onNavigate('/dsa')} className="nav-link">

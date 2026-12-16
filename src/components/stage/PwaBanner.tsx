@@ -91,7 +91,7 @@ export const PwaBanner: React.FC = () => {
               <Laptop size={15} />
             </div>
             <div>
-              <div style={{ fontSize: '12.5px', fontWeight: 700 }}>Install Fieldwork App</div>
+              <div style={{ fontSize: '12.5px', fontWeight: 700 }}>Install Field Lab App</div>
               <div style={{ fontSize: '11px', color: 'rgb(var(--mute))' }}>
                 Study visual labs and DSA stages offline anywhere
               </div>

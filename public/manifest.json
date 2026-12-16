@@ -1,13 +1,13 @@
 {
-  "name": "Fieldwork — Visual Foundations, DSA Patterns, Code Practice & Aptitude",
-  "short_name": "Fieldwork",
+  "name": "Field Lab — Visual Foundations, DSA Patterns, Code Practice & Aptitude",
+  "short_name": "Field Lab",
   "description": "Guided interactive studio for language-free Visual Foundations, 184 DSA pattern stages, 80 C++/Java/Python drills, and timed Aptitude practice.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f5f7fb",
-  "theme_color": "#2563eb",
+  "background_color": "#f7f4ee",
+  "theme_color": "#e2705a",
   "categories": ["education", "developer tools", "productivity"],
   "icons": [
     {
